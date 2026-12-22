@@ -78,3 +78,16 @@ export function playChord(ctx: AudioContext, ch: ChordShape): void {
   src.connect(ctx.destination);
   src.start();
 }
+
+/** Phát một nốt đơn tại thời điểm `when` (giây theo đồng hồ AudioContext). */
+export function playNote(ctx: AudioContext, midi: number, when = ctx.currentTime, seconds = 1.5, gain = 0.35): void {
+  const data = karplusStrong(midiToFreq(midi), ctx.sampleRate, seconds);
+  const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+  buf.getChannelData(0).set(data);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.value = gain;
+  src.connect(g).connect(ctx.destination);
+  src.start(when);
+}

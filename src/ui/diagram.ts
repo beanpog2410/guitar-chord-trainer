@@ -1,8 +1,11 @@
 import type { ChordShape } from '../music/chords';
 import { STRING_LABELS } from '../music/notes';
 
-/** Vẽ sơ đồ hợp âm thành chuỗi SVG. */
-export function chordDiagram(c: ChordShape): string {
+/**
+ * Vẽ sơ đồ hợp âm thành chuỗi SVG. `labels` (mỗi dây một chữ) thay số ngón trên các chấm,
+ * ví dụ tên nốt hoặc tên quãng.
+ */
+export function chordDiagram(c: ChordShape, labels?: readonly string[]): string {
   const NF = 5,
     x0 = 30,
     y0 = 56,
@@ -37,6 +40,7 @@ export function chordDiagram(c: ChordShape): string {
   const barred = new Set<number>();
   for (const [k, a] of byFinger) {
     if (a.length < 2) continue;
+    if (labels) continue;
     const fr = c.frets[a[0]] - base + 1,
       y = y0 + (fr - 0.5) * fy;
     s += `<rect x="${x0 + a[0] * sx - 11}" y="${y - 11}" width="${(a[a.length - 1] - a[0]) * sx + 22}" height="22" rx="11" fill="var(--acc)"/>`;
@@ -46,11 +50,13 @@ export function chordDiagram(c: ChordShape): string {
   c.frets.forEach((fr, i) => {
     const x = x0 + i * sx;
     if (fr < 0) s += `<text x="${x}" y="${y0 - 16}" text-anchor="middle" font-size="16" fill="var(--mute)">×</text>`;
-    else if (fr === 0)
-      s += `<circle cx="${x}" cy="${y0 - 21}" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
-    else if (!barred.has(i)) {
+    else if (fr === 0) {
+      s += `<circle cx="${x}" cy="${y0 - 21}" r="${labels ? 10 : 6}" fill="${labels ? 'var(--card)' : 'none'}" stroke="var(--ink)" stroke-width="2"/>`;
+      if (labels)
+        s += `<text x="${x}" y="${y0 - 17}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${labels[i]}</text>`;
+    } else if (!barred.has(i)) {
       const y = y0 + (fr - base + 0.5) * fy;
-      s += `<circle cx="${x}" cy="${y}" r="12" fill="var(--acc)"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${c.fingers[i] || ''}</text>`;
+      s += `<circle cx="${x}" cy="${y}" r="12" fill="var(--acc)"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${labels ? 11 : 14}" font-weight="700" fill="#fff">${labels ? labels[i] : c.fingers[i] || ''}</text>`;
     }
   });
   STRING_LABELS.forEach((n, i) => {
