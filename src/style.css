@@ -456,3 +456,66 @@ details.lvl summary .cnt {
   font-size: 13px;
   color: var(--mute);
 }
+.prow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pbar {
+  min-width: 52px;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-weight: 600;
+}
+.pbar.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.pbar.ontime {
+  border-color: var(--ok);
+  box-shadow: inset 0 -4px 0 var(--ok);
+}
+.pbar.late {
+  border-color: #d9a21b;
+  box-shadow: inset 0 -4px 0 #d9a21b;
+}
+.pbar.miss {
+  border-color: var(--acc);
+  box-shadow: inset 0 -4px 0 var(--acc);
+}
+.strum {
+  display: flex;
+  gap: 2px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.strum .st {
+  flex: 1;
+  text-align: center;
+  color: var(--mute);
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.strum .st.beat {
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+}
+.strum .st.on {
+  color: #fff;
+  background: var(--acc);
+}
+.bpm {
+  font-family: Outfit, system-ui, sans-serif;
+  font-size: 22px;
+}
+input[type='text'] {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 0 10px;
+  margin-top: 8px;
+}

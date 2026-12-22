@@ -13,7 +13,7 @@ import {
 
 export type RecognizerEvent =
   | { type: 'onset'; time: number }
-  | { type: 'success'; time: number; target: string }
+  | { type: 'success'; time: number; target: string; /** Thời điểm gảy (lúc phát hiện lần gảy). */ strumTime: number }
   | { type: 'miss'; time: number; target: string; heardAs: string | null }
   | {
       type: 'reset';
@@ -214,7 +214,7 @@ export class ChordRecognizer {
           ev.hit++;
         if (ev.hit >= this.hitsNeeded) {
           ev.done = true;
-          events.push({ type: 'success', time: now, target: this.target });
+          events.push({ type: 'success', time: now, target: this.target, strumTime: ev.t });
         }
       }
     } else if (ev) {
