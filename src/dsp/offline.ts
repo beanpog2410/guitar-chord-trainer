@@ -50,3 +50,13 @@ export function analyzeSamples(
     }
   return { events, topVote, success: events.some((e) => e.type === 'success') };
 }
+
+/** Chroma trung bình của lần gảy đầu tiên trong bản thu (để thu mẫu cá nhân từ file). */
+export function strumChromaOf(
+  samples: Float32Array,
+  opts: Omit<RecognizerOptions, 'sampleRate'> & { sampleRate: number },
+): number[] | null {
+  const r = analyzeSamples(samples, '', opts);
+  for (const e of r.events) if (e.type === 'reset' && e.strumChroma) return e.strumChroma;
+  return null;
+}

@@ -1,5 +1,5 @@
 import { renderChord, mulberry32 } from '../audio/synth';
-import { buildTemplate, DIFFICULTIES, type Difficulty } from '../dsp/match';
+import { buildTemplates, DIFFICULTIES, type Difficulty } from '../dsp/match';
 import { analyzeSamples } from '../dsp/offline';
 import { ALL_CHORDS, CHORDS_BY_NAME } from '../music/chords';
 
@@ -38,7 +38,7 @@ export function parseClipName(file: string): { label: string; kind: string } | n
   return { label: parts[0], kind: parts[1] };
 }
 
-const templates = ALL_CHORDS.map(buildTemplate);
+const templates = buildTemplates(ALL_CHORDS);
 
 export function evaluate(clips: Clip[], difficulty: Difficulty = DIFFICULTIES[1]): Summary {
   const results: ClipResult[] = clips.map((clip) => {

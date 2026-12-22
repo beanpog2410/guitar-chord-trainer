@@ -80,3 +80,63 @@ export function rms(samples: Float32Array, start = 0, end = samples.length): num
   for (let i = start; i < end; i++) e += samples[i] * samples[i];
   return Math.sqrt(e / Math.max(1, end - start));
 }
+
+/**
+ * Ước lượng độ lệch tông chung (nửa cung, trong khoảng -0,5 đến 0,5) từ các đỉnh phổ,
+ * bằng trung bình vòng tròn của phần lẻ cao độ, có trọng số theo biên độ.
+ */
+export function estimateTuningOffset(peaks: readonly SpectralPeak[]): number {
+  let x = 0,
+    y = 0;
+  for (const p of peaks) {
+    const a = 2 * Math.PI * (p.midi - Math.round(p.midi));
+    x += p.mag * Math.cos(a);
+    y += p.mag * Math.sin(a);
+  }
+  if (x === 0 && y === 0) return 0;
+  return Math.atan2(y, x) / (2 * Math.PI);
+}
+
+/** Nốt trầm: đỉnh mạnh thấp nhất dưới `maxFreq`. Trả về pitch class hoặc null. */
+export function findBass(
+  peaks: readonly SpectralPeak[],
+  offset = 0,
+  maxFreq = 260,
+  floor = 0.25,
+  maxDeviation = 0.35,
+): number | null {
+  let mx = 0;
+  for (const p of peaks) if (p.mag > mx) mx = p.mag;
+  let best: SpectralPeak | null = null;
+  for (const p of peaks) {
+    if (p.freq > maxFreq || p.mag < mx * floor) continue;
+    const m = p.midi - offset;
+    if (Math.abs(m - Math.round(m)) > maxDeviation) continue;
+    if (!best || p.freq < best.freq) best = p;
+  }
+  if (!best) return null;
+  const r = Math.round(best.midi - offset);
+  return ((r % 12) + 12) % 12;
+}
+
+export interface FrameAnalysis {
+  chroma: number[];
+  bass: number | null;
+  /** Độ lệch tông chung ước lượng được (nửa cung). */
+  offset: number;
+}
+
+/** Phân tích một cửa sổ: chroma đã bù lệch tông, nốt trầm và độ lệch tông. */
+export function analyzeFrame(
+  samples: Float32Array,
+  sampleRate: number,
+  opts: ChromaOptions = DEFAULT_CHROMA_OPTIONS,
+  autoTune = true,
+  offsetHint?: number,
+): FrameAnalysis {
+  const mag = magnitudeSpectrum(samples);
+  const peaks = findPeaks(mag, sampleRate, samples.length, opts);
+  const offset = offsetHint ?? (autoTune ? estimateTuningOffset(peaks) : 0);
+  const shifted = offset ? peaks.map((p) => ({ ...p, midi: p.midi - offset })) : peaks;
+  return { chroma: peaksToChroma(shifted, opts), bass: findBass(peaks, offset), offset };
+}

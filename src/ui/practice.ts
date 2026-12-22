@@ -1,11 +1,12 @@
-import { audioContext, openMic, type MicInput } from '../audio/mic';
+import { audioContext, type MicInput } from '../audio/mic';
 import { playChord } from '../audio/synth';
 import { ChordRecognizer, type RecognizerEvent } from '../dsp/recognizer';
-import { buildTemplate, DIFFICULTIES } from '../dsp/match';
+import { buildTemplates, personalTemplate, DIFFICULTIES, type ChordTemplate } from '../dsp/match';
 import { ALL_CHORDS, CHORD_GROUPS, SWITCH_PAIRS, chordPitchClasses, getChord } from '../music/chords';
 import { NOTE_NAMES } from '../music/notes';
 import { store } from '../storage';
 import { chordDiagram } from './diagram';
+import type { View } from './view';
 
 type Mode = 'single' | 'switch';
 
@@ -16,8 +17,16 @@ function el<T extends HTMLElement = HTMLElement>(id: string): T {
 }
 
 /** Màn hình luyện hợp âm: chọn hợp âm, nghe micro, chấm điểm. */
-export function startPractice(): void {
-  const templates = ALL_CHORDS.map(buildTemplate);
+export function startPractice(): View {
+  const baseTemplates = buildTemplates(ALL_CHORDS);
+  /** Mẫu cá nhân: tối đa 3 chroma của mỗi hợp âm, thu trên chính cây đàn của bạn. */
+  const personal = store.get<Record<string, number[][]>>('personal', {});
+  const CALIB_STRUMS = 3;
+  function buildAll(): ChordTemplate[] {
+    return baseTemplates.map((t) => (personal[t.name]?.length ? personalTemplate(t, personal[t.name]) : t));
+  }
+  let templates = buildAll();
+  let calibLeft = 0;
   const sel = new Set<string>(
     store.get<string[]>('sel', ['C', 'G', 'D', 'Em', 'Am']).filter((n) => templates.some((t) => t.name === n)),
   );
@@ -50,6 +59,7 @@ export function startPractice(): void {
   }
 
   function setTarget(name: string): void {
+    if (name !== target) calibLeft = 0;
     target = name;
     if (rec) {
       rec.target = name;
@@ -63,7 +73,7 @@ export function startPractice(): void {
         `<div class="grp"><h3>${g.name}<button data-g="${gi}">chọn cả nhóm</button></h3><div class="chips">${g.chords
           .map(
             ({ name: n }) =>
-              `<button class="chip${sel.has(n) ? ' on' : ''}" data-c="${n}" aria-pressed="${sel.has(n)}">${n}${stats[n] ? `<small>${stats[n]}</small>` : ''}</button>`,
+              `<button class="chip${sel.has(n) ? ' on' : ''}${personal[n]?.length ? ' mine' : ''}" data-c="${n}" aria-pressed="${sel.has(n)}"${personal[n]?.length ? ' title="Đã có mẫu riêng"' : ''}>${n}${stats[n] ? `<small>${stats[n]}</small>` : ''}</button>`,
           )
           .join('')}</div></div>`,
     ).join('');
@@ -79,6 +89,12 @@ export function startPractice(): void {
     const need = mode === 'single' ? +$repN.value : 0;
     el('reps').innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < reps ? 'on' : ''}"></i>`).join('');
     el('next').textContent = mode === 'single' && queue.length ? 'Tiếp theo: ' + queue[0] : '';
+    el('calib').textContent = calibLeft
+      ? 'Huỷ thu mẫu'
+      : personal[target]?.length
+        ? 'Thu lại mẫu của tôi'
+        : 'Thu mẫu của tôi';
+    el('clearCalib').hidden = !personal[target]?.length || calibLeft > 0;
     const pcs = chordPitchClasses(c);
     document.querySelectorAll('.col').forEach((e, i) => e.classList.toggle('exp', pcs.has(i)));
   }
@@ -217,15 +233,62 @@ export function startPractice(): void {
     }, 250);
   };
   el('play').onclick = () => playChord(audioContext(), getChord(target));
+  el('calib').onclick = () => {
+    if (calibLeft) {
+      calibLeft = 0;
+      // bỏ các lần thu dở, giữ mẫu đã lưu trước đó
+      const saved = store.get<Record<string, number[][]>>('personal', {})[target];
+      if (saved) personal[target] = saved;
+      else delete personal[target];
+      setStatus('Đã huỷ thu mẫu.');
+    } else if (!mic) {
+      setStatus('Hãy bật micro trước khi thu mẫu.', 'bad');
+      return;
+    } else {
+      calibLeft = CALIB_STRUMS;
+      rec?.cancel();
+      setStatus(`Thu mẫu ${target}: bấm đúng thế, quạt đều tay và để ngân, ${CALIB_STRUMS} lần.`);
+    }
+    show();
+  };
+  el('clearCalib').onclick = () => {
+    delete personal[target];
+    store.set('personal', personal);
+    templates = buildAll();
+    rec?.setTemplates(templates);
+    setStatus(`Đã xoá mẫu riêng của ${target}, app quay lại mẫu chung.`);
+    renderGroups();
+    show();
+  };
 
   // ---------- nghe micro ----------
   el('chroma').innerHTML = NOTE_NAMES.map(
     (n) => `<div class="col"><div class="bar"></div><span>${n}</span></div>`,
   ).join('');
   const bars = [...document.querySelectorAll<HTMLElement>('.bar')];
-  const $mic = el('mic');
+
+  function calibrate(ev: RecognizerEvent): void {
+    if (ev.type !== 'reset' || !ev.strumChroma) return;
+    const list = personal[target] && calibLeft < CALIB_STRUMS ? personal[target] : [];
+    list.push(ev.strumChroma);
+    personal[target] = list.slice(-CALIB_STRUMS);
+    calibLeft--;
+    if (calibLeft > 0) setStatus(`Đã thu ${CALIB_STRUMS - calibLeft}/${CALIB_STRUMS}. Gảy ${target} thêm lần nữa.`);
+    else {
+      store.set('personal', personal);
+      templates = buildAll();
+      rec?.setTemplates(templates);
+      setStatus(`Đã lưu mẫu ${target} của bạn. Từ giờ app chấm ${target} theo tiếng đàn của bạn.`, 'ok');
+      renderGroups();
+    }
+    show();
+  }
 
   function onEvent(ev: RecognizerEvent): void {
+    if (calibLeft > 0) {
+      calibrate(ev);
+      return;
+    }
     if (ev.type === 'success') success();
     else if (ev.type === 'miss')
       setStatus(
@@ -237,47 +300,59 @@ export function startPractice(): void {
     else if (ev.type === 'reset') bars.forEach((b) => (b.style.height = '2%'));
   }
 
-  function loop(): void {
-    if (!mic || !rec) return;
-    requestAnimationFrame(loop);
-    const evs = rec.process(mic.read(), performance.now());
-    el('lvl').style.width = Math.min(100, (rec.level / 0.1) * 100) + '%';
-    el('gateMark').style.left = Math.min(100, (rec.gate / 0.1) * 100) + '%';
-    if (rec.listening) {
-      const mx = Math.max(...rec.chroma) || 1;
-      rec.chroma.forEach((x, i) => (bars[i].style.height = Math.max(2, (x / mx) * 100) + '%'));
+  let tuneWarned = false;
+  const offsets: number[] = [];
+  function checkTuning(ev: RecognizerEvent): void {
+    // gợi ý lên dây nếu nhiều lần gảy liền cho thấy cả cây đàn lệch tông
+    if (ev.type !== 'reset' || !rec || tuneWarned) return;
+    offsets.push(rec.tuningOffset);
+    if (offsets.length > 6) offsets.shift();
+    if (offsets.length >= 4) {
+      const avg = offsets.reduce((a, b) => a + b, 0) / offsets.length;
+      if (Math.abs(avg) > 0.15) {
+        tuneWarned = true;
+        el('tuneHint').hidden = false;
+        el('tuneHint').textContent =
+          `Đàn có vẻ ${avg < 0 ? 'thấp' : 'cao'} hơn chuẩn khoảng ${Math.round(Math.abs(avg) * 100)} cent. Nên lên dây lại ở mục Lên dây để app chấm chuẩn hơn.`;
+      }
     }
-    evs.forEach(onEvent);
   }
 
-  $mic.onclick = async () => {
-    if (mic) {
-      mic.stop();
-      mic = null;
-      rec = null;
-      $mic.textContent = 'Bật micro';
-      $mic.classList.remove('on');
-      return;
-    }
-    try {
-      mic = await openMic();
+  const view: View = {
+    onMic(m) {
+      mic = m;
+      if (!m) {
+        rec = null;
+        bars.forEach((b) => (b.style.height = '2%'));
+        setStatus(mode === 'switch' ? 'Bấm Bắt đầu sau khi bật micro.' : 'Bật micro rồi gảy hợp âm.');
+        return;
+      }
       rec = new ChordRecognizer({
-        sampleRate: mic.sampleRate,
+        sampleRate: m.sampleRate,
         templates,
         gate: +$gate.value,
         difficulty: DIFFICULTIES[+$diff.value],
       });
       rec.target = target;
-      $mic.textContent = 'Micro đang bật';
-      $mic.classList.add('on');
       setStatus(mode === 'switch' ? 'Micro sẵn sàng. Bấm Bắt đầu.' : 'Gảy hợp âm ' + target + '.');
-      loop();
-    } catch {
-      mic = null;
-      setStatus('Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.', 'bad');
-    }
+    },
+    onFrame(window, now) {
+      if (!rec) return;
+      const evs = rec.process(window, now);
+      el('lvl').style.width = Math.min(100, (rec.level / 0.1) * 100) + '%';
+      el('gateMark').style.left = Math.min(100, (rec.gate / 0.1) * 100) + '%';
+      if (rec.listening) {
+        const mx = Math.max(...rec.chroma) || 1;
+        rec.chroma.forEach((x, i) => (bars[i].style.height = Math.max(2, (x / mx) * 100) + '%'));
+      }
+      evs.forEach((e) => {
+        onEvent(e);
+        checkTuning(e);
+      });
+    },
   };
 
   renderGroups();
   setMode('single');
+  return view;
 }
