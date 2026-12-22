@@ -14,6 +14,7 @@ import {
 import { LIBRARY_BY_NAME } from '../music/library';
 import { NOTE_NAMES, STANDARD_TUNING, noteName, pitchClass } from '../music/notes';
 import {
+  FLAT_NAMES,
   MAJOR_SCALE,
   MINOR_PENTATONIC,
   QUALITY_BY_ID,
@@ -44,6 +45,11 @@ export const LESSONS: { id: LessonId; title: string; blurb: string }[] = [
 interface Progress {
   tries: number;
   correct: number;
+}
+
+/** Tên nốt theo cách viết của tên hợp âm: hợp âm dùng dấu giáng thì gọi nốt bằng dấu giáng. */
+function noteLabel(pc: number, chord: string): string {
+  return /^[A-G]b/.test(chord) ? FLAT_NAMES[pc] : NOTE_NAMES[pc];
 }
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -155,7 +161,10 @@ export function startLearn(): View {
       const extra = qb.intervals.find((i) => !qa.intervals.includes(i))!;
       answer = (root + extra) % 12;
       el('lcQ').textContent = `Thêm nốt nào vào ${chordName(root, qa)} để thành ${chordName(root, qb)}?`;
-      el('lcAns').innerHTML = NOTE_NAMES.map((n, i) => `<button class="chip" data-a="${i}">${n}</button>`).join('');
+      // nốt đen ghi cả hai tên (C#/Db) để khớp với tên hợp âm dùng dấu thăng hay giáng
+      el('lcAns').innerHTML = NOTE_NAMES.map(
+        (n, i) => `<button class="chip" data-a="${i}">${n.includes('#') ? `${n}/${FLAT_NAMES[i]}` : n}</button>`,
+      ).join('');
       el('lcRes').textContent = '';
       el('lcRes').dataset.q = `${chordName(root, qb)}|${qb.degrees[qb.intervals.indexOf(extra)]}`;
     };
@@ -178,8 +187,8 @@ export function startLearn(): View {
       bump(ok);
       const [name, deg] = (el('lcRes').dataset.q ?? '|').split('|');
       el('lcRes').textContent = ok
-        ? `Đúng! ${NOTE_NAMES[answer]} là quãng ${deg} của ${name}.`
-        : `Chưa đúng. Cần thêm ${NOTE_NAMES[answer]} (quãng ${deg}).`;
+        ? `Đúng! ${noteLabel(answer, name)} là quãng ${deg} của ${name}.`
+        : `Chưa đúng. Cần thêm ${noteLabel(answer, name)} (quãng ${deg}).`;
       el('lcRes').className = 'status ' + (ok ? 'ok' : 'bad');
       setTimeout(ask, ok ? 1200 : 2200);
     };
