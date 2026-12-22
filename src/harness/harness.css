@@ -1,0 +1,31 @@
+.drop {
+  border: 2px dashed var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  background: var(--card);
+}
+.drop.over {
+  border-color: var(--acc);
+}
+.scroll {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  text-align: center;
+  min-width: 38px;
+}
+td.diag {
+  background: color-mix(in srgb, var(--ok) 30%, transparent);
+}
+td.off {
+  background: color-mix(in srgb, var(--acc) 30%, transparent);
+}
