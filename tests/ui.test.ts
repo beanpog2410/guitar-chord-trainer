@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getChord } from '../src/music/chords';
 import { chordDiagram } from '../src/ui/diagram';
 import { startPractice } from '../src/ui/practice';
+import { startTuner } from '../src/ui/tuner';
 
 describe('sơ đồ hợp âm', () => {
   it('hàng tên dây nằm trọn trong khung SVG', () => {
@@ -23,6 +24,7 @@ describe('màn hình luyện', () => {
     document.body.innerHTML = html.split('<body>')[1].split('<script')[0];
     localStorage.clear();
     startPractice();
+    startTuner();
   });
 
   it('chế độ từng hợp âm không hiện hàng hẹn giờ 60 giây', () => {
@@ -41,5 +43,11 @@ describe('màn hình luyện', () => {
   it('vẽ đủ 12 cột nốt và 4 nhóm hợp âm', () => {
     expect(document.querySelectorAll('.col')).toHaveLength(12);
     expect(document.querySelectorAll('.grp')).toHaveLength(4);
+  });
+
+  it('màn hình lên dây có 6 dây và 3 kiểu lên dây', () => {
+    expect(document.querySelectorAll('#tStrings .chip')).toHaveLength(6);
+    expect(document.querySelectorAll('#tuning option')).toHaveLength(3);
+    expect(document.getElementById('tNote')!.textContent).toBe('–');
   });
 });

@@ -19,45 +19,60 @@
         </div>
         <button class="btn pri" id="mic">Bật micro</button>
       </header>
+      <nav class="tabs" id="tabs" aria-label="Chọn màn hình">
+        <button class="tab" data-view="practice">Luyện hợp âm</button>
+        <button class="tab" data-view="tuner">Lên dây</button>
+      </nav>
 
-      <section class="stage" id="stage">
-        <div class="dia">
-          <div class="cname big" id="cname">C</div>
-          <div id="svg"></div>
-          <div class="next" id="next"></div>
-        </div>
-        <div class="right">
-          <div class="row" id="modeRow">
-            <button class="btn" data-mode="single">Từng hợp âm</button>
-            <button class="btn" data-mode="switch">Chuyển hợp âm 60 giây</button>
+      <div id="view-practice" class="view">
+        <section class="stage" id="stage">
+          <div class="dia">
+            <div class="cname big" id="cname">C</div>
+            <div id="svg"></div>
+            <div class="next" id="next"></div>
           </div>
-          <div class="status" id="status">Bật micro rồi gảy hợp âm.</div>
-          <div class="reps" id="reps"></div>
-          <div class="row" id="timerRow" hidden>
-            <span class="timer" id="timer">60</span
-            ><span>giây · đã chuyển <b id="sw">0</b> lần · kỷ lục <b id="best">0</b></span>
+          <div class="right">
+            <div class="row" id="modeRow">
+              <button class="btn" data-mode="single">Từng hợp âm</button>
+              <button class="btn" data-mode="switch">Chuyển hợp âm 60 giây</button>
+            </div>
+            <div class="status" id="status">Bật micro rồi gảy hợp âm.</div>
+            <div class="reps" id="reps"></div>
+            <div class="row" id="timerRow" hidden>
+              <span class="timer" id="timer">60</span
+              ><span>giây · đã chuyển <b id="sw">0</b> lần · kỷ lục <b id="best">0</b></span>
+            </div>
+            <div class="chroma" id="chroma"></div>
+            <div class="meter" title="Âm lượng micro"><b id="lvl"></b><u id="gateMark"></u></div>
+            <div class="row">
+              <button class="btn" id="play">▶ Nghe mẫu</button>
+              <button class="btn" id="skip">Bỏ qua</button>
+              <button class="btn" id="startSw" hidden>Bắt đầu</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="calib" title="Gảy hợp âm 3 lần để app học tiếng cây đàn của bạn">
+                Thu mẫu của tôi
+              </button>
+              <button class="btn" id="clearCalib" hidden>Xoá mẫu riêng</button>
+            </div>
+            <p class="hint">
+              Cột xanh là các nốt hợp âm cần có. Cột càng cao là app nghe thấy nốt đó càng rõ. Hãy lên dây đàn trước khi
+              luyện.
+            </p>
+            <p class="hint warn" id="tuneHint" hidden></p>
           </div>
-          <div class="chroma" id="chroma"></div>
-          <div class="meter" title="Âm lượng micro"><b id="lvl"></b><u id="gateMark"></u></div>
-          <div class="row">
-            <button class="btn" id="play">▶ Nghe mẫu</button>
-            <button class="btn" id="skip">Bỏ qua</button>
-            <button class="btn" id="startSw" hidden>Bắt đầu</button>
-          </div>
-          <p class="hint">
-            Cột xanh là các nốt hợp âm cần có. Cột càng cao là app nghe thấy nốt đó càng rõ. Hãy lên dây đàn trước khi
-            luyện.
-          </p>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
 
-    <div class="wrap" style="padding-top: 0">
+    <div class="wrap view" style="padding-top: 0" id="view-practice-2">
       <div class="panel">
         <div class="box">
           <h2>Chọn hợp âm để luyện</h2>
           <div id="groups"></div>
-          <p class="hint">Số nhỏ màu xanh: số lần bạn đã đánh đúng hợp âm đó.</p>
+          <p class="hint">
+            Số nhỏ màu xanh: số lần bạn đã đánh đúng hợp âm đó. Chấm đỏ dưới tên: hợp âm đã có mẫu riêng.
+          </p>
         </div>
         <div class="box">
           <h2>Cài đặt</h2>
@@ -85,6 +100,29 @@
           <select id="pair"></select>
         </div>
       </div>
+    </div>
+
+    <div class="wrap view" id="view-tuner" hidden style="padding-top: 0">
+      <section class="stage tuner">
+        <div class="dia">
+          <div class="big tnote" id="tNote">–</div>
+          <div id="gauge" class="gauge"></div>
+          <div class="status" id="tCents">Bật micro để lên dây</div>
+          <div class="next" id="tFreq"></div>
+        </div>
+        <div class="right">
+          <div class="chips strings" id="tStrings"></div>
+          <label class="check"><input type="checkbox" id="autoString" checked /> Tự nhận dây đang gảy</label>
+          <label for="tuning">Kiểu lên dây</label>
+          <select id="tuning"></select>
+          <label for="a4">Tần số La chuẩn (Hz)</label>
+          <input type="number" id="a4" min="430" max="450" step="1" value="440" />
+          <p class="hint">
+            Gảy từng dây một và để dây ngân. Kim ở giữa và chữ chuyển xanh là dây đã chuẩn (lệch không quá 3 cent). Bấm
+            vào một dây để chỉ lên dây đó.
+          </p>
+        </div>
+      </section>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

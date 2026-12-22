@@ -1,4 +1,73 @@
 import './style.css';
+import { openMic, type MicInput } from './audio/mic';
 import { startPractice } from './ui/practice';
+import { startTuner } from './ui/tuner';
+import type { View } from './ui/view';
 
-startPractice();
+type ViewId = 'practice' | 'tuner';
+
+const views: Record<ViewId, View> = {
+  practice: startPractice(),
+  tuner: startTuner(),
+};
+const sections: Record<ViewId, HTMLElement[]> = {
+  practice: [document.getElementById('view-practice')!, document.getElementById('view-practice-2')!],
+  tuner: [document.getElementById('view-tuner')!],
+};
+
+let current: ViewId = 'practice';
+let mic: MicInput | null = null;
+
+function showView(id: ViewId): void {
+  views[current].onShow?.(false);
+  current = id;
+  for (const [k, els] of Object.entries(sections)) els.forEach((e) => (e.hidden = k !== id));
+  document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => {
+    if (b.dataset.view === id) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  views[id].onShow?.(true);
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+}
+
+document.getElementById('tabs')!.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+  if (b) showView(b.dataset.view as ViewId);
+});
+
+const $mic = document.getElementById('mic')!;
+function loop(): void {
+  if (!mic) return;
+  requestAnimationFrame(loop);
+  views[current].onFrame(mic.read(), performance.now());
+}
+$mic.onclick = async () => {
+  if (mic) {
+    mic.stop();
+    mic = null;
+    $mic.textContent = 'Bật micro';
+    $mic.classList.remove('on');
+    Object.values(views).forEach((v) => v.onMic(null));
+    return;
+  }
+  try {
+    mic = await openMic();
+    $mic.textContent = 'Micro đang bật';
+    $mic.classList.add('on');
+    Object.values(views).forEach((v) => v.onMic(mic));
+    loop();
+  } catch {
+    mic = null;
+    Object.values(views).forEach((v) => v.onMic(null));
+    const msg = 'Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.';
+    for (const id of ['status', 'tCents']) {
+      const e = document.getElementById(id);
+      if (e) {
+        e.textContent = msg;
+        e.className = 'status bad';
+      }
+    }
+  }
+};
+
+showView(location.hash === '#tuner' ? 'tuner' : 'practice');

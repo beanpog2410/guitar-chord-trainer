@@ -339,3 +339,85 @@ select {
 [hidden] {
   display: none !important;
 }
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: -4px 0 18px;
+  flex-wrap: wrap;
+}
+.tab {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tab[aria-current='page'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.tab:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.hint.warn {
+  color: var(--acc);
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.tnote {
+  font-size: clamp(36px, 6vw, 60px);
+  text-align: center;
+}
+.gauge svg {
+  width: min(100%, 320px);
+  height: auto;
+}
+.strings .chip {
+  min-width: 56px;
+  min-height: 56px;
+  line-height: 1.1;
+}
+.strings .chip .nn {
+  position: static;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  font-size: 12px;
+  padding: 0;
+}
+.strings .chip.done {
+  border-color: var(--ok);
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink);
+}
+input[type='number'] {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 0 10px;
+}
+.chip.mine::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--acc);
+}
