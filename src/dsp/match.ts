@@ -56,13 +56,16 @@ export function buildTemplate(ch: ChordShape, o: TemplateOptions = {}): ChordTem
   return { name: ch.name, pcs, bass: pitchClass(Math.min(...midis)), vec: center(t), raw: t.map((x) => x / mx) };
 }
 
-/** Hai hợp âm dễ lẫn khi khác nhau không quá `maxDiff` nốt. */
+/**
+ * Hai hợp âm dễ lẫn khi khác nhau 1 đến `maxDiff` nốt. Hai hợp âm cùng đúng các nốt
+ * (C6 và Am7, các hợp âm dim7 cùng nhóm) không tính là dễ lẫn: nghe như nhau, chỉ khác nốt trầm.
+ */
 export function confusable(a: ChordTemplate, b: ChordTemplate, maxDiff = 2): boolean {
   if (a.name === b.name) return false;
   let diff = 0;
   for (const p of a.pcs) if (!b.pcs.has(p)) diff++;
   for (const p of b.pcs) if (!a.pcs.has(p)) diff++;
-  return diff <= maxDiff;
+  return diff > 0 && diff <= maxDiff;
 }
 
 export type Score = [name: string, score: number];

@@ -421,3 +421,38 @@ input[type='number'] {
   border-radius: 50%;
   background: var(--acc);
 }
+.formula {
+  color: var(--mute);
+  font-size: 14px;
+  text-align: center;
+}
+.formula b {
+  color: var(--ink);
+}
+.formula i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--acc);
+}
+.btn.small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+details.lvl {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+details.lvl summary {
+  cursor: pointer;
+  font-family: Outfit, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 4px 0 10px;
+}
+details.lvl summary .cnt {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--mute);
+}

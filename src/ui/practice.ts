@@ -1,14 +1,23 @@
 import { audioContext, type MicInput } from '../audio/mic';
 import { playChord } from '../audio/synth';
 import { ChordRecognizer, type RecognizerEvent } from '../dsp/recognizer';
-import { buildTemplates, personalTemplate, DIFFICULTIES, type ChordTemplate } from '../dsp/match';
-import { ALL_CHORDS, CHORD_GROUPS, SWITCH_PAIRS, chordPitchClasses, getChord } from '../music/chords';
+import { buildTemplate, personalTemplate, DIFFICULTIES, type ChordTemplate } from '../dsp/match';
+import { ALL_CHORDS, SWITCH_PAIRS, chordPitchClasses } from '../music/chords';
+import { LIBRARY_BY_NAME, libraryByLevel, type LibraryChord } from '../music/library';
+import { chordSpelling, ROOT_NAMES } from '../music/theory';
 import { NOTE_NAMES } from '../music/notes';
 import { store } from '../storage';
 import { chordDiagram } from './diagram';
 import type { View } from './view';
 
 type Mode = 'single' | 'switch';
+
+/** Cấu tạo hợp âm: tên nốt kèm quãng, ví dụ A (1) · C (b3) · E (5). */
+function formula(c: LibraryChord): string {
+  const parts = chordSpelling(c.root, c.quality).map((x) => `<b>${x.note}</b> <i>${x.degree}</i>`);
+  const bass = c.bass != null ? ` · bass <b>${ROOT_NAMES[c.bass]}</b>` : '';
+  return `${c.quality.label}: ${parts.join(' · ')}${bass}`;
+}
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
   const e = document.getElementById(id);
@@ -18,19 +27,29 @@ function el<T extends HTMLElement = HTMLElement>(id: string): T {
 
 /** Màn hình luyện hợp âm: chọn hợp âm, nghe micro, chấm điểm. */
 export function startPractice(): View {
-  const baseTemplates = buildTemplates(ALL_CHORDS);
   /** Mẫu cá nhân: tối đa 3 chroma của mỗi hợp âm, thu trên chính cây đàn của bạn. */
   const personal = store.get<Record<string, number[][]>>('personal', {});
   const CALIB_STRUMS = 3;
-  function buildAll(): ChordTemplate[] {
-    return baseTemplates.map((t) => (personal[t.name]?.length ? personalTemplate(t, personal[t.name]) : t));
-  }
-  let templates = buildAll();
-  let calibLeft = 0;
+  /** Thế bấm đang chọn của từng hợp âm (chỉ số trong danh sách thế bấm). */
+  const shapeIdx = store.get<Record<string, number>>('shapeIdx', {});
+  const shapeOf = (name: string) => {
+    const c = LIBRARY_BY_NAME.get(name)!;
+    return c.shapes[Math.min(shapeIdx[name] ?? 0, c.shapes.length - 1)];
+  };
   const sel = new Set<string>(
-    store.get<string[]>('sel', ['C', 'G', 'D', 'Em', 'Am']).filter((n) => templates.some((t) => t.name === n)),
+    store.get<string[]>('sel', ['C', 'G', 'D', 'Em', 'Am']).filter((n) => LIBRARY_BY_NAME.has(n)),
   );
   if (!sel.size) sel.add('C');
+  /** Bộ hợp âm app so khi chấm: 30 hợp âm quen thuộc, cộng các hợp âm bạn đang luyện. */
+  const COMMON = ALL_CHORDS.map((c) => c.name);
+  function buildAll(): ChordTemplate[] {
+    const names = new Set([...COMMON, ...sel, target]);
+    return [...names].map((n) => {
+      const t = buildTemplate(shapeOf(n));
+      return personal[n]?.length ? personalTemplate(t, personal[n]) : t;
+    });
+  }
+  let calibLeft = 0;
   const stats = store.get<Record<string, number>>('stats', {});
   let best = store.get<number>('best', 0);
 
@@ -49,6 +68,11 @@ export function startPractice(): View {
   let swTimer: number | undefined;
   let mic: MicInput | null = null;
   let rec: ChordRecognizer | null = null;
+  let templates = buildAll();
+  function refreshTemplates(): void {
+    templates = buildAll();
+    rec?.setTemplates(templates);
+  }
 
   const pair = (): [string, string] => $pair.value.split(',') as [string, string];
 
@@ -61,30 +85,53 @@ export function startPractice(): View {
   function setTarget(name: string): void {
     if (name !== target) calibLeft = 0;
     target = name;
+    if (!templates.some((t) => t.name === name)) refreshTemplates();
     if (rec) {
       rec.target = name;
       rec.cancel();
     }
   }
 
+  const LEVELS = libraryByLevel().map((l) => {
+    const groups = new Map<string, { label: string; names: string[] }>();
+    for (const c of l.chords) {
+      const id = c.bass != null ? 'slash' : c.quality.id;
+      const label = c.bass != null ? 'Có bass riêng' : c.quality.label;
+      if (!groups.has(id)) groups.set(id, { label, names: [] });
+      groups.get(id)!.names.push(c.name);
+    }
+    return { ...l, groups: [...groups.entries()].map(([id, g]) => ({ key: `${l.level}|${id}`, ...g })) };
+  });
+  const groupNames = new Map(LEVELS.flatMap((l) => l.groups.map((g) => [g.key, g.names] as const)));
+  const openLevels = new Set<number>(store.get<number[]>('openLevels', [1, 2]));
+
+  function chip(n: string): string {
+    const mine = personal[n]?.length;
+    return `<button class="chip${sel.has(n) ? ' on' : ''}${mine ? ' mine' : ''}" data-c="${n}" aria-pressed="${sel.has(n)}"${mine ? ' title="Đã có mẫu riêng"' : ''}>${n}${stats[n] ? `<small>${stats[n]}</small>` : ''}</button>`;
+  }
+
   function renderGroups(): void {
-    el('groups').innerHTML = CHORD_GROUPS.map(
-      (g, gi) =>
-        `<div class="grp"><h3>${g.name}<button data-g="${gi}">chọn cả nhóm</button></h3><div class="chips">${g.chords
-          .map(
-            ({ name: n }) =>
-              `<button class="chip${sel.has(n) ? ' on' : ''}${personal[n]?.length ? ' mine' : ''}" data-c="${n}" aria-pressed="${sel.has(n)}"${personal[n]?.length ? ' title="Đã có mẫu riêng"' : ''}>${n}${stats[n] ? `<small>${stats[n]}</small>` : ''}</button>`,
-          )
-          .join('')}</div></div>`,
-    ).join('');
+    el('groups').innerHTML = LEVELS.map((l) => {
+      const picked = l.chords.filter((c) => sel.has(c.name)).length;
+      return `<details class="lvl" data-l="${l.level}"${openLevels.has(l.level) ? ' open' : ''}><summary>${l.label} <span class="cnt">${l.chords.length} hợp âm${picked ? ` · đang chọn ${picked}` : ''}</span></summary>${l.groups
+        .map(
+          (g) =>
+            `<div class="grp"><h3>${g.label}<button data-g="${g.key}">chọn cả nhóm</button></h3><div class="chips">${g.names.map(chip).join('')}</div></div>`,
+        )
+        .join('')}</details>`;
+    }).join('');
     const cur = $pair.value;
     $pair.innerHTML = SWITCH_PAIRS.map((p) => `<option value="${p.join(',')}">${p[0]} ↔ ${p[1]}</option>`).join('');
     if (cur) $pair.value = cur;
   }
 
   function show(): void {
-    const c = getChord(target);
+    const c = shapeOf(target);
+    const lib = LIBRARY_BY_NAME.get(target)!;
     el('cname').textContent = c.name;
+    el('alt').hidden = lib.shapes.length < 2;
+    el('alt').textContent = `Thế khác (${((shapeIdx[target] ?? 0) % lib.shapes.length) + 1}/${lib.shapes.length})`;
+    el('formula').innerHTML = formula(lib);
     el('svg').innerHTML = chordDiagram(c);
     const need = mode === 'single' ? +$repN.value : 0;
     el('reps').innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < reps ? 'on' : ''}"></i>`).join('');
@@ -184,15 +231,35 @@ export function startPractice(): View {
       } else sel.add(n);
     }
     if (g) {
-      const l = CHORD_GROUPS[+g.dataset.g!].chords.map((x) => x.name);
+      const l = groupNames.get(g.dataset.g!) ?? [];
       const all = l.every((n) => sel.has(n));
       l.forEach((n) => (all ? sel.delete(n) : sel.add(n)));
       if (!sel.size) sel.add(l[0]);
     }
+    if (!c && !g) return;
     store.set('sel', [...sel]);
+    refreshTemplates();
     renderGroups();
     if (mode === 'single' && !sel.has(target)) nextChord();
   });
+  el('groups').addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target as HTMLDetailsElement;
+      if (!d.dataset?.l) return;
+      if (d.open) openLevels.add(+d.dataset.l);
+      else openLevels.delete(+d.dataset.l);
+      store.set('openLevels', [...openLevels]);
+    },
+    true,
+  );
+  el('alt').onclick = () => {
+    const c = LIBRARY_BY_NAME.get(target)!;
+    shapeIdx[target] = ((shapeIdx[target] ?? 0) + 1) % c.shapes.length;
+    store.set('shapeIdx', shapeIdx);
+    refreshTemplates();
+    show();
+  };
   el('modeRow').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
     if (b) setMode(b.dataset.mode as Mode);
@@ -232,7 +299,7 @@ export function startPractice(): View {
       }
     }, 250);
   };
-  el('play').onclick = () => playChord(audioContext(), getChord(target));
+  el('play').onclick = () => playChord(audioContext(), shapeOf(target));
   el('calib').onclick = () => {
     if (calibLeft) {
       calibLeft = 0;
@@ -254,8 +321,7 @@ export function startPractice(): View {
   el('clearCalib').onclick = () => {
     delete personal[target];
     store.set('personal', personal);
-    templates = buildAll();
-    rec?.setTemplates(templates);
+    refreshTemplates();
     setStatus(`Đã xoá mẫu riêng của ${target}, app quay lại mẫu chung.`);
     renderGroups();
     show();
@@ -276,8 +342,7 @@ export function startPractice(): View {
     if (calibLeft > 0) setStatus(`Đã thu ${CALIB_STRUMS - calibLeft}/${CALIB_STRUMS}. Gảy ${target} thêm lần nữa.`);
     else {
       store.set('personal', personal);
-      templates = buildAll();
-      rec?.setTemplates(templates);
+      refreshTemplates();
       setStatus(`Đã lưu mẫu ${target} của bạn. Từ giờ app chấm ${target} theo tiếng đàn của bạn.`, 'ok');
       renderGroups();
     }
