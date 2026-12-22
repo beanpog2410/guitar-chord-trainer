@@ -10,4 +10,8 @@ export default tseslint.config(
       globals: { window: 'readonly', document: 'readonly', navigator: 'readonly', performance: 'readonly' },
     },
   },
+  {
+    files: ['tools/**/*.mjs'],
+    languageOptions: { globals: { Buffer: 'readonly', process: 'readonly', console: 'readonly' } },
+  },
 );

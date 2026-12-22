@@ -78,3 +78,12 @@ $mic.onclick = async () => {
 
 const initial = location.hash.slice(1);
 showView((['play', 'learn', 'tuner'] as string[]).includes(initial) ? (initial as ViewId) : 'practice');
+
+// cài như ứng dụng và chạy khi không có mạng (chỉ ở bản build, không ở chế độ dev)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* trình duyệt chặn service worker: app vẫn chạy bình thường khi có mạng */
+    });
+  });
+}
