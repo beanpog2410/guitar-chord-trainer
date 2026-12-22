@@ -40,9 +40,20 @@ describe('màn hình luyện', () => {
     expect(document.getElementById('timerRow')!.hidden).toBe(true);
   });
 
-  it('vẽ đủ 12 cột nốt và 4 nhóm hợp âm', () => {
+  it('vẽ đủ 12 cột nốt và 4 cấp độ hợp âm', () => {
     expect(document.querySelectorAll('.col')).toHaveLength(12);
-    expect(document.querySelectorAll('.grp')).toHaveLength(4);
+    expect(document.querySelectorAll('details.lvl')).toHaveLength(4);
+    expect(document.querySelectorAll('#groups .chip').length).toBeGreaterThanOrEqual(150);
+  });
+
+  it('hiện cấu tạo hợp âm và đổi được thế bấm', () => {
+    expect(document.getElementById('formula')!.textContent).toMatch(/\(1\)|1/);
+    const alt = document.getElementById('alt')!;
+    const before = document.getElementById('svg')!.innerHTML;
+    if (!alt.hidden) {
+      alt.click();
+      expect(document.getElementById('svg')!.innerHTML).not.toBe(before);
+    }
   });
 
   it('màn hình lên dây có 6 dây và 3 kiểu lên dây', () => {
