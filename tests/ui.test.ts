@@ -6,6 +6,7 @@ import { getChord } from '../src/music/chords';
 import { chordDiagram } from '../src/ui/diagram';
 import { startPractice } from '../src/ui/practice';
 import { startTuner } from '../src/ui/tuner';
+import { startPlay } from '../src/ui/play';
 
 describe('sơ đồ hợp âm', () => {
   it('hàng tên dây nằm trọn trong khung SVG', () => {
@@ -25,6 +26,7 @@ describe('màn hình luyện', () => {
     localStorage.clear();
     startPractice();
     startTuner();
+    startPlay();
   });
 
   it('chế độ từng hợp âm không hiện hàng hẹn giờ 60 giây', () => {
@@ -60,5 +62,14 @@ describe('màn hình luyện', () => {
     expect(document.querySelectorAll('#tStrings .chip')).toHaveLength(6);
     expect(document.querySelectorAll('#tuning option')).toHaveLength(3);
     expect(document.getElementById('tNote')!.textContent).toBe('–');
+  });
+
+  it('màn hình vòng hợp âm hiện vòng I–V–vi–IV ở giọng G và hình gảy', () => {
+    expect([...document.querySelectorAll('#pRow .pbar')].map((e) => e.textContent)).toEqual(['G', 'D', 'Em', 'C']);
+    expect(document.querySelectorAll('#pStrum .st')).toHaveLength(16);
+    const prog = document.getElementById('pProg') as HTMLSelectElement;
+    prog.value = 'custom';
+    prog.dispatchEvent(new Event('change'));
+    expect(document.getElementById('pCustom')!.hidden).toBe(false);
   });
 });

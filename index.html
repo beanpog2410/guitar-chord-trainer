@@ -21,6 +21,7 @@
       </header>
       <nav class="tabs" id="tabs" aria-label="Chọn màn hình">
         <button class="tab" data-view="practice">Luyện hợp âm</button>
+        <button class="tab" data-view="play">Vòng hợp âm</button>
         <button class="tab" data-view="tuner">Lên dây</button>
       </nav>
 
@@ -100,6 +101,53 @@
           <input type="range" id="gate" min="0.003" max="0.08" step="0.001" value="0.012" />
           <label for="pair">Cặp hợp âm cho chế độ chuyển</label>
           <select id="pair"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap view" id="view-play" hidden style="padding-top: 0">
+      <section class="stage play">
+        <div class="dia">
+          <div class="cname big" id="pChord">–</div>
+          <div id="pDia"></div>
+          <div class="next" id="pNext"></div>
+        </div>
+        <div class="right">
+          <div class="prow" id="pRow"></div>
+          <div class="strum" id="pStrum" aria-label="Hình gảy"></div>
+          <p class="hint" id="pTip"></p>
+          <div class="row">
+            <button class="btn pri" id="pStart">Bắt đầu</button>
+            <span class="bpm"><b id="pBpmVal">80</b> BPM</span>
+          </div>
+          <input type="range" id="pBpm" min="40" max="200" step="1" value="80" aria-label="Tempo" />
+          <div class="status" id="pStatus">Chọn vòng hợp âm và điệu, rồi bấm Bắt đầu.</div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="box">
+          <h2>Vòng hợp âm</h2>
+          <label for="pProg">Vòng</label>
+          <select id="pProg"></select>
+          <input type="text" id="pCustom" hidden placeholder="Ví dụ: C G Am F" aria-label="Vòng hợp âm tự nhập" />
+          <label for="pKey">Giọng</label>
+          <select id="pKey"></select>
+          <p class="hint" id="pNote"></p>
+          <label for="pBars">Mỗi hợp âm giữ</label>
+          <select id="pBars">
+            <option value="1">1 ô nhịp</option>
+            <option value="2">2 ô nhịp</option>
+          </select>
+        </div>
+        <div class="box">
+          <h2>Nhạc nền</h2>
+          <label for="pStyle">Điệu</label>
+          <select id="pStyle"></select>
+          <label class="check"><input type="checkbox" id="pClick" checked /> Metronome</label>
+          <label class="check"><input type="checkbox" id="pDrums" checked /> Trống</label>
+          <label class="check"><input type="checkbox" id="pBass" checked /> Bass</label>
+          <label class="check"><input type="checkbox" id="pPad" /> Tiếng đệm</label>
+          <label class="check"><input type="checkbox" id="pAuto" /> Tự tăng tempo khi đạt 80% ô nhịp đúng giờ</label>
         </div>
       </div>
     </div>
