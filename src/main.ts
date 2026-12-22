@@ -3,18 +3,21 @@ import { openMic, type MicInput } from './audio/mic';
 import { startPractice } from './ui/practice';
 import { startTuner } from './ui/tuner';
 import { startPlay } from './ui/play';
+import { startLearn } from './ui/learn';
 import type { View } from './ui/view';
 
-type ViewId = 'practice' | 'play' | 'tuner';
+type ViewId = 'practice' | 'play' | 'learn' | 'tuner';
 
 const views: Record<ViewId, View> = {
   practice: startPractice(),
   play: startPlay(),
+  learn: startLearn(),
   tuner: startTuner(),
 };
 const sections: Record<ViewId, HTMLElement[]> = {
   practice: [document.getElementById('view-practice')!, document.getElementById('view-practice-2')!],
   play: [document.getElementById('view-play')!],
+  learn: [document.getElementById('view-learn')!],
   tuner: [document.getElementById('view-tuner')!],
 };
 
@@ -74,4 +77,4 @@ $mic.onclick = async () => {
 };
 
 const initial = location.hash.slice(1);
-showView(initial === 'tuner' || initial === 'play' ? initial : 'practice');
+showView((['play', 'learn', 'tuner'] as string[]).includes(initial) ? (initial as ViewId) : 'practice');

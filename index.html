@@ -22,6 +22,7 @@
       <nav class="tabs" id="tabs" aria-label="Chọn màn hình">
         <button class="tab" data-view="practice">Luyện hợp âm</button>
         <button class="tab" data-view="play">Vòng hợp âm</button>
+        <button class="tab" data-view="learn">Học nhạc lý</button>
         <button class="tab" data-view="tuner">Lên dây</button>
       </nav>
 
@@ -149,6 +150,13 @@
           <label class="check"><input type="checkbox" id="pPad" /> Tiếng đệm</label>
           <label class="check"><input type="checkbox" id="pAuto" /> Tự tăng tempo khi đạt 80% ô nhịp đúng giờ</label>
         </div>
+      </div>
+    </div>
+
+    <div class="wrap view" id="view-learn" hidden style="padding-top: 0">
+      <div class="learn">
+        <nav class="lmenu" id="lMenu" aria-label="Các bài học"></nav>
+        <section class="box lbody" id="lBody"></section>
       </div>
     </div>
 
