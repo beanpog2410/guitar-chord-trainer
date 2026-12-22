@@ -17,7 +17,7 @@ export const DEFAULT_CHROMA_OPTIONS: ChromaOptions = {
   minFreq: 70,
   maxFreq: 1400,
   peakFloor: 0.04,
-  maxDeviation: 0.35,
+  maxDeviation: 0.25,
   a4: 440,
 };
 

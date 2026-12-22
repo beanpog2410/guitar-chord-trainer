@@ -39,9 +39,15 @@
             <div class="row" id="modeRow">
               <button class="btn" data-mode="single">Từng hợp âm</button>
               <button class="btn" data-mode="switch">Chuyển hợp âm 60 giây</button>
+              <button class="btn" data-mode="strings">Kiểm tra từng dây</button>
             </div>
             <div class="status" id="status">Bật micro rồi gảy hợp âm.</div>
             <div class="reps" id="reps"></div>
+            <div class="row" id="scRow" hidden>
+              <button class="btn small" id="scSkip">Bỏ qua dây này</button>
+              <button class="btn small" id="scRedo">Kiểm tra lại</button>
+            </div>
+            <ul class="sclist" id="scList" hidden></ul>
             <div class="row" id="timerRow" hidden>
               <span class="timer" id="timer">60</span
               ><span>giây · đã chuyển <b id="sw">0</b> lần · kỷ lục <b id="best">0</b></span>

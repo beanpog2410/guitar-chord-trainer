@@ -1,4 +1,5 @@
 import { analyzeFrame, rms, DEFAULT_CHROMA_OPTIONS, type ChromaOptions } from './chroma';
+import { magnitudeSpectrum } from './fft';
 import {
   distinguishingNotesOk,
   frameMatches,
@@ -44,6 +45,11 @@ export interface RecognizerOptions {
   useBass?: boolean;
   /** Bắt mục tiêu phải hơn hẳn các hợp âm dễ lẫn. */
   checkRivals?: boolean;
+  /**
+   * Chế độ chuyển nhanh: nhận lần gảy bằng spectral flux (năng lượng phổ tăng đột ngột) ngoài âm lượng,
+   * chỉ phân tích tối đa ~0,17 giây gần nhất sau lần gảy, và tính đúng khi mục tiêu trội 3 khung liền.
+   */
+  continuous?: boolean;
   /** Ghi đè việc kiểm tra nốt phân biệt của mức khắt khe; null để tắt. */
   noteCheck?: NoteCheckOptions | null;
 }
@@ -56,6 +62,8 @@ interface StrumState {
   bassVotes: number[];
   sum: number[];
   done: boolean;
+  /** Mục tiêu đã được tính đúng trong lần gảy này. */
+  doneFor?: string;
 }
 
 /**
@@ -93,6 +101,13 @@ export class ChordRecognizer {
   private ev: StrumState | null = null;
   private rivals: Map<string, Set<string>>;
   private byName: Map<string, ChordTemplate>;
+  continuous: boolean;
+  /** Ngưỡng spectral flux (tỉ lệ năng lượng phổ mới so với tổng) để coi là lần gảy mới. */
+  fluxThreshold = 0.2;
+  private prevMag: Float32Array | null = null;
+  /** Spectral flux của khung gần nhất (để vẽ hoặc gỡ lỗi). */
+  lastFlux = 0;
+  private lastOnset = -Infinity;
   /** undefined = theo mức khắt khe. */
   noteCheckOverride: NoteCheckOptions | null | undefined;
   private masked: Float32Array | null = null;
@@ -114,6 +129,7 @@ export class ChordRecognizer {
     this.rivals = rivalMap(this.templates);
     this.byName = new Map(this.templates.map((t) => [t.name, t]));
     this.noteCheckOverride = o.noteCheck;
+    this.continuous = o.continuous ?? false;
   }
 
   /** Đổi bộ mẫu, ví dụ sau khi thu mẫu cá nhân. */
@@ -121,6 +137,23 @@ export class ChordRecognizer {
     this.templates = templates;
     this.rivals = rivalMap(templates);
     this.byName = new Map(templates.map((t) => [t.name, t]));
+  }
+
+  /** Tỉ lệ năng lượng phổ tăng thêm so với khung trước, trên 4096 mẫu cuối. */
+  private spectralFlux(window: Float32Array): number {
+    const mag = magnitudeSpectrum(window.subarray(window.length - 4096));
+    const lo = Math.floor((70 * 4096) / this.sampleRate),
+      hi = Math.ceil((2000 * 4096) / this.sampleRate);
+    let up = 0,
+      total = 0;
+    if (this.prevMag)
+      for (let k = lo; k <= hi; k++) {
+        const d = mag[k] - this.prevMag[k];
+        if (d > 0) up += d;
+        total += mag[k];
+      }
+    this.prevMag = mag;
+    return total > 0 ? up / total : 0;
   }
 
   /** Kiểm tra nốt phân biệt với mọi hợp âm dễ lẫn của mục tiêu. */
@@ -139,7 +172,8 @@ export class ChordRecognizer {
   /** Bỏ phần mẫu trước lúc gảy (có làm mờ dần ở mép để tránh tiếng click trong phổ). */
   private afterOnset(window: Float32Array, now: number, t0: number): Float32Array {
     const n = window.length;
-    const since = Math.round(((now - t0) / 1000) * this.sampleRate) + this.levelSamples;
+    let since = Math.round(((now - t0) / 1000) * this.sampleRate) + this.levelSamples;
+    if (this.continuous) since = Math.min(since, Math.round(this.sampleRate * 0.17));
     if (since >= n) return window;
     if (!this.masked || this.masked.length !== n) this.masked = new Float32Array(n);
     const m = this.masked;
@@ -169,8 +203,14 @@ export class ChordRecognizer {
     const n = window.length;
     const level = rms(window, Math.max(0, n - this.levelSamples), n);
     this.level = level;
-    const onset =
+    let onset =
       level > this.gate && level > this.slow * this.onsetRatio && (!this.ev || now - this.ev.t > this.refractoryMs);
+    if (this.continuous && level > this.gate) {
+      const flux = this.spectralFlux(window);
+      this.lastFlux = flux;
+      if (!onset && flux > this.fluxThreshold && now - this.lastOnset > 120) onset = true;
+    } else if (this.continuous) this.prevMag = null;
+    if (onset) this.lastOnset = now;
     this.slow = this.slow * 0.95 + level * 0.05;
 
     if (onset) {
@@ -187,6 +227,18 @@ export class ChordRecognizer {
       events.push({ type: 'onset', time: now });
     }
 
+    // chế độ chuyển nhanh: có tiếng là phân tích, kể cả khi chưa bắt được lần gảy
+    if (!this.ev && this.continuous && level > this.gate) {
+      this.ev = {
+        t: now,
+        frames: 0,
+        hit: 0,
+        votes: new Map(),
+        bassVotes: new Array<number>(12).fill(0),
+        sum: new Array<number>(12).fill(0),
+        done: false,
+      };
+    }
     const ev = this.ev;
     if (ev && level > this.gate) {
       this.quiet = 0;
@@ -194,7 +246,8 @@ export class ChordRecognizer {
       const input = this.postOnsetOnly ? this.afterOnset(window, now, ev.t) : window;
       const fa = analyzeFrame(input, this.sampleRate, this.chromaOptions, this.autoTune);
       this.tuningOffset = fa.offset;
-      for (let i = 0; i < 12; i++) this.chroma[i] = this.chroma[i] * 0.6 + fa.chroma[i] * 0.4;
+      const keep = this.continuous ? 0.35 : 0.6;
+      for (let i = 0; i < 12; i++) this.chroma[i] = this.chroma[i] * keep + fa.chroma[i] * (1 - keep);
       if (fa.bass != null) ev.bassVotes[fa.bass]++;
       const fm = Math.max(...fa.chroma) || 1;
       for (let i = 0; i < 12; i++) ev.sum[i] += fa.chroma[i] / fm;
@@ -202,18 +255,26 @@ export class ChordRecognizer {
       const bv = Math.max(...ev.bassVotes);
       if (this.useBass && bv > 0) bass = ev.bassVotes.indexOf(bv);
       this.bass = bass;
-      if (ev.frames > 3) this.lastScores = scoreAll(this.chroma, this.templates, { bass });
-      if (ev.frames > 3 && !ev.done && this.target) {
+      const minFrames = this.continuous ? 1 : 3;
+      if (ev.frames > minFrames) this.lastScores = scoreAll(this.chroma, this.templates, { bass });
+      // chế độ chuyển nhanh: không cần lần gảy mới, cứ hợp âm mục tiêu mới trội đủ lâu là tính
+      if (this.continuous && ev.done && ev.doneFor !== this.target) {
+        ev.done = false;
+        ev.hit = 0;
+      }
+      if (ev.frames > minFrames && !ev.done && this.target) {
         const sc = this.lastScores;
         const top = sc[0][0];
         ev.votes.set(top, (ev.votes.get(top) ?? 0) + 1);
-        if (
+        const ok =
           frameMatches(sc, this.target, this.difficulty, this.checkRivals ? this.rivals.get(this.target) : undefined) &&
-          this.notesOk()
-        )
-          ev.hit++;
-        if (ev.hit >= this.hitsNeeded) {
+          this.notesOk();
+        // chế độ chuyển nhanh: cần 3 khung đạt liền nhau (khoảng 50 ms); thường: 5 khung đạt bất kỳ
+        if (ok) ev.hit++;
+        else if (this.continuous) ev.hit = 0;
+        if (ev.hit >= (this.continuous ? 3 : this.hitsNeeded)) {
           ev.done = true;
+          ev.doneFor = this.target;
           events.push({ type: 'success', time: now, target: this.target, strumTime: ev.t });
         }
       }
