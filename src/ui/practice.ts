@@ -8,9 +8,10 @@ import { chordSpelling, ROOT_NAMES } from '../music/theory';
 import { NOTE_NAMES } from '../music/notes';
 import { store } from '../storage';
 import { chordDiagram } from './diagram';
+import { StringChecker, summarize } from '../dsp/stringcheck';
 import type { View } from './view';
 
-type Mode = 'single' | 'switch';
+type Mode = 'single' | 'switch' | 'strings';
 
 /** Cấu tạo hợp âm: tên nốt kèm quãng, ví dụ A (1) · C (b3) · E (5). */
 function formula(c: LibraryChord): string {
@@ -71,7 +72,8 @@ export function startPractice(): View {
   let templates = buildAll();
   function refreshTemplates(): void {
     templates = buildAll();
-    rec?.setTemplates(templates);
+    if (rec?.continuous) rec = makeRecognizer();
+    else rec?.setTemplates(templates);
   }
 
   const pair = (): [string, string] => $pair.value.split(',') as [string, string];
@@ -88,7 +90,8 @@ export function startPractice(): View {
     if (!templates.some((t) => t.name === name)) refreshTemplates();
     if (rec) {
       rec.target = name;
-      rec.cancel();
+      // chế độ chuyển nhanh chấm liên tục, không bỏ lần gảy đang nghe
+      if (!rec.continuous) rec.cancel();
     }
   }
 
@@ -132,7 +135,13 @@ export function startPractice(): View {
     el('alt').hidden = lib.shapes.length < 2;
     el('alt').textContent = `Thế khác (${((shapeIdx[target] ?? 0) % lib.shapes.length) + 1}/${lib.shapes.length})`;
     el('formula').innerHTML = formula(lib);
-    el('svg').innerHTML = chordDiagram(c);
+    el('svg').innerHTML =
+      mode === 'strings' && checker
+        ? chordDiagram(c, undefined, {
+            current: checker.current,
+            verdicts: [0, 1, 2, 3, 4, 5].map((i) => checker!.results.find((r) => r.string === i)?.verdict),
+          })
+        : chordDiagram(c);
     const need = mode === 'single' ? +$repN.value : 0;
     el('reps').innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < reps ? 'on' : ''}"></i>`).join('');
     el('next').textContent = mode === 'single' && queue.length ? 'Tiếp theo: ' + queue[0] : '';
@@ -171,9 +180,16 @@ export function startPractice(): View {
     el('timerRow').hidden = m !== 'switch';
     el('startSw').hidden = m !== 'switch';
     el('skip').hidden = m === 'switch';
+    el('scRow').hidden = m !== 'strings';
+    el('scList').hidden = m !== 'strings';
+    el('reps').hidden = m === 'strings';
     clearInterval(swTimer);
     swEnd = 0;
-    if (m === 'switch') {
+    checker = null;
+    if (mic) rec = makeRecognizer();
+    if (m === 'strings') {
+      startCheck();
+    } else if (m === 'switch') {
       setTarget(pair()[0]);
       el('timer').textContent = '60';
       el('sw').textContent = '0';
@@ -185,6 +201,59 @@ export function startPractice(): View {
       nextChord();
       setStatus(mic ? 'Gảy hợp âm ' + target + '.' : 'Bật micro rồi gảy hợp âm.');
     }
+  }
+
+  /**
+   * Chế độ chuyển hợp âm chỉ cần phân biệt hai hợp âm của cặp, nên dùng bộ nhận liên tục với mẫu của đúng cặp đó:
+   * nhanh hơn nhiều và không phụ thuộc bắt được lần gảy.
+   */
+  function makeRecognizer(): ChordRecognizer | null {
+    if (!mic) return null;
+    const sw = mode === 'switch';
+    const r = new ChordRecognizer({
+      sampleRate: mic.sampleRate,
+      templates: sw ? pair().map((n) => templates.find((t) => t.name === n) ?? buildTemplate(shapeOf(n))) : templates,
+      gate: +$gate.value,
+      difficulty: DIFFICULTIES[+$diff.value],
+      continuous: sw,
+    });
+    r.target = target;
+    return r;
+  }
+
+  // ---------- kiểm tra từng dây ----------
+  let checker: StringChecker | null = null;
+  const STRING_NAME = ['6 (E trầm)', '5 (A)', '4 (D)', '3 (G)', '2 (B)', '1 (e cao)'];
+  function promptString(): void {
+    if (!checker) return;
+    const s = checker.current;
+    if (s == null) {
+      const lines = summarize(shapeOf(target), checker.results);
+      el('scList').innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
+      const bad = checker.results.filter(
+        (r) => r.verdict === 'muted' || r.verdict === 'wrongfret' || r.verdict === 'ringing',
+      );
+      setStatus(
+        bad.length ? `Xong ${target}: ${bad.length} dây cần sửa.` : `Xong ${target}: mọi dây đều đúng.`,
+        bad.length ? 'bad' : 'ok',
+      );
+      if (!bad.length) success();
+    } else {
+      const f = shapeOf(target).frets[s];
+      setStatus(
+        f < 0
+          ? `Dây ${STRING_NAME[s]} phải câm. Gảy thử, hoặc bấm Bỏ qua.`
+          : `Gảy dây ${STRING_NAME[s]}, phím ${f}, rồi để ngân.`,
+      );
+    }
+    show();
+  }
+  function startCheck(): void {
+    checker = new StringChecker(shapeOf(target));
+    el('scList').innerHTML = '';
+    if (!mic) setStatus('Bật micro rồi gảy lần lượt từng dây, từ dây 6 lên dây 1.');
+    else promptString();
+    show();
   }
 
   function success(): void {
@@ -268,8 +337,17 @@ export function startPractice(): View {
   $repN.onchange = () => show();
   $diff.onchange = () => rec && (rec.difficulty = DIFFICULTIES[+$diff.value]);
   $gate.oninput = () => rec && (rec.gate = +$gate.value);
+  el('scSkip').onclick = () => {
+    checker?.skip();
+    promptString();
+  };
+  el('scRedo').onclick = () => startCheck();
   el('skip').onclick = () => {
     nextChord();
+    if (mode === 'strings') {
+      startCheck();
+      return;
+    }
     setStatus('Gảy hợp âm ' + target + '.');
   };
   el('startSw').onclick = () => {
@@ -392,16 +470,23 @@ export function startPractice(): View {
         setStatus(mode === 'switch' ? 'Bấm Bắt đầu sau khi bật micro.' : 'Bật micro rồi gảy hợp âm.');
         return;
       }
-      rec = new ChordRecognizer({
-        sampleRate: m.sampleRate,
-        templates,
-        gate: +$gate.value,
-        difficulty: DIFFICULTIES[+$diff.value],
-      });
-      rec.target = target;
+      rec = makeRecognizer();
       setStatus(mode === 'switch' ? 'Micro sẵn sàng. Bấm Bắt đầu.' : 'Gảy hợp âm ' + target + '.');
+      if (mode === 'strings') startCheck();
     },
     onFrame(window, now) {
+      if (mode === 'strings') {
+        if (!checker || !mic) return;
+        const r = checker.process(window, mic.sampleRate, now);
+        if (r) {
+          const v = { ok: 'đúng', muted: 'câm', wrongfret: 'sai phím', ringing: 'có tiếng', 'silent-ok': 'câm, đúng' }[
+            r.verdict
+          ];
+          el('scList').insertAdjacentHTML('beforeend', `<li>Dây ${STRING_NAME[r.string]}: ${v}</li>`);
+          promptString();
+        }
+        return;
+      }
       if (!rec) return;
       const evs = rec.process(window, now);
       el('lvl').style.width = Math.min(100, (rec.level / 0.1) * 100) + '%';

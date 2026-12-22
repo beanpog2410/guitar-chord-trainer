@@ -24,9 +24,10 @@ export interface ChordTemplate {
 
 /**
  * Trọng số bồi âm 1 đến 8 của một dây đàn dây sắt (xấp xỉ, giảm chậm vì dây sắt giàu bồi âm).
+ * Bồi âm 7 thấp hơn nốt b7 khoảng 31 cent nên bộ phân tích bỏ qua (lệch quá 0,25 nửa cung), mẫu cũng không tính.
  * Chọn bằng cách so trên tiếng tổng hợp; cần chỉnh lại khi có bản thu đàn thật.
  */
-export const HARMONIC_WEIGHTS = [1, 0.7, 0.55, 0.45, 0.35, 0.3, 0.25, 0.2];
+export const HARMONIC_WEIGHTS = [1, 0.7, 0.55, 0.45, 0.35, 0.3, 0, 0.2];
 
 export interface TemplateOptions {
   harmonics?: readonly number[];

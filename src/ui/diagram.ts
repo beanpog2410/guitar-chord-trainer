@@ -5,7 +5,14 @@ import { STRING_LABELS } from '../music/notes';
  * Vẽ sơ đồ hợp âm thành chuỗi SVG. `labels` (mỗi dây một chữ) thay số ngón trên các chấm,
  * ví dụ tên nốt hoặc tên quãng.
  */
-export function chordDiagram(c: ChordShape, labels?: readonly string[]): string {
+export interface StringMarks {
+  /** Dây đang chờ gảy (0 = dây 6). */
+  current?: number | null;
+  /** Kết quả từng dây: tô màu tên dây. */
+  verdicts?: readonly (string | undefined)[];
+}
+
+export function chordDiagram(c: ChordShape, labels?: readonly string[], marks?: StringMarks): string {
   const NF = 5,
     x0 = 30,
     y0 = 56,
@@ -60,7 +67,11 @@ export function chordDiagram(c: ChordShape, labels?: readonly string[]): string 
     }
   });
   STRING_LABELS.forEach((n, i) => {
-    s += `<text x="${x0 + i * sx}" y="${labelY}" text-anchor="middle" font-size="13" fill="var(--mute)">${n}</text>`;
+    const v = marks?.verdicts?.[i];
+    const color = v === 'ok' || v === 'silent-ok' ? 'var(--ok)' : v ? 'var(--acc)' : 'var(--mute)';
+    const cur = marks?.current === i;
+    if (cur) s += `<rect x="${x0 + i * sx - 10}" y="${labelY - 14}" width="20" height="20" rx="6" fill="var(--ink)"/>`;
+    s += `<text x="${x0 + i * sx}" y="${labelY}" text-anchor="middle" font-size="13" font-weight="${cur || v ? 700 : 400}" fill="${cur ? 'var(--bg)' : color}">${n}</text>`;
   });
   return s + '</svg>';
 }
