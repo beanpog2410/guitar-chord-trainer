@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chấm thử trên bản thu · Luyện hợp âm</title>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Chấm thử trên bản thu</h1>
+          <p>Chạy bộ chấm của app trên file WAV, để chỉnh ngưỡng bằng số liệu thay vì đoán.</p>
+        </div>
+        <a class="btn" href="./" style="display: inline-flex; align-items: center; text-decoration: none">← Về app</a>
+      </header>
+      <div class="drop" id="drop">
+        <p>
+          Kéo thả các file WAV vào đây, đặt tên theo mẫu <code>hopam_kieu_so.wav</code>, ví dụ
+          <code>Am_dung_03.wav</code> hoặc <code>C_cam5_01.wav</code>.
+        </p>
+        <div class="row" style="justify-content: center">
+          <label class="btn" style="display: inline-flex; align-items: center; margin: 0; color: inherit"
+            >Chọn file<input type="file" id="pick" accept="audio/*,.wav" multiple hidden
+          /></label>
+          <button class="btn" id="synth">Thử với bản tổng hợp</button>
+          <button class="btn" id="clear">Xoá</button>
+        </div>
+        <p class="hint" id="count"></p>
+      </div>
+      <p class="hint">File chỉ được đọc trên máy của bạn, không gửi đi đâu.</p>
+      <div id="out"></div>
+    </div>
+    <script type="module" src="/src/harness/harness.ts"></script>
+  </body>
+</html>

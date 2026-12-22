@@ -1,0 +1,341 @@
+/* VOICE: tập trung, ấm, như một người thầy kiên nhẫn
+   IDEA: tấm thẻ hợp âm dựng trên cần đàn gỗ
+   PICTURE: sơ đồ hợp âm lớn + 12 cột nốt đang nghe thấy
+   COLOUR/TYPE: gỗ hồng đào sẫm, dây đàn ngà, nhấn san hô; đúng = xanh ngọc. Outfit + Inter
+   LAYOUT: sân khấu luyện tập ở trên, chọn hợp âm và cài đặt ở dưới */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4ece2, #1c1210);
+  --card: light-dark(#fffaf3, #2a1c17);
+  --ink: light-dark(#22150f, #f3e7da);
+  --mute: light-dark(#7a6455, #b39d8c);
+  --line: light-dark(#e3d4c3, #3e2b23);
+  --acc: #e8553d;
+  --ok: #16a085;
+  --wood: light-dark(#6b3b25, #4a2a1c);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+.big {
+  font-family: Outfit, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn:focus-visible,
+.chip:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.btn.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px) max(4vw, 14px);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+header h1 {
+  font-size: clamp(28px, 4vw, 40px);
+}
+header p {
+  margin: 4px 0 0;
+  color: var(--mute);
+}
+#mic.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(16px, 3vw, 32px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 32px);
+  position: relative;
+  overflow: hidden;
+}
+.stage.flash {
+  animation: fl 0.7s;
+}
+@keyframes fl {
+  0% {
+    box-shadow: 0 0 0 0 #16a08599;
+  }
+  100% {
+    box-shadow: 0 0 0 24px #16a08500;
+  }
+}
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.dia svg {
+  width: min(100%, 300px);
+  height: auto;
+}
+.cname {
+  font-size: clamp(56px, 9vw, 96px);
+}
+.next {
+  color: var(--mute);
+  font-size: 14px;
+}
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.status {
+  font-family: Outfit, sans-serif;
+  font-size: clamp(22px, 3vw, 30px);
+  min-height: 2.2em;
+  line-height: 1.1;
+}
+.status.ok {
+  color: var(--ok);
+}
+.status.bad {
+  color: var(--acc);
+}
+.reps {
+  display: flex;
+  gap: 8px;
+}
+.reps i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.reps i.on {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.chroma {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  height: 130px;
+  align-items: end;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.bar {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--line);
+  height: 2%;
+  transition: height 0.08s;
+}
+.col.exp .bar {
+  background: var(--ok);
+}
+.col span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.col.exp span {
+  color: var(--ok);
+  font-weight: 600;
+}
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.meter b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--wood);
+}
+.meter u {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--acc);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.timer {
+  font-family: Outfit, sans-serif;
+  font-size: 28px;
+}
+.hint {
+  font-size: 14px;
+  color: var(--mute);
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+}
+.box h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.grp {
+  margin-bottom: 14px;
+}
+.grp h3 {
+  font-size: 14px;
+  color: var(--mute);
+  margin: 0 0 8px;
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.grp h3 button {
+  border: 0;
+  background: none;
+  color: var(--acc);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  min-width: 52px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  position: relative;
+}
+.chip.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.chip small {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  background: var(--ok);
+  color: #fff;
+  border-radius: 9px;
+  font-size: 11px;
+  padding: 0 5px;
+  line-height: 16px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--mute);
+  margin: 12px 0 4px;
+}
+select,
+input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+}
+select {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 0 10px;
+  font-size: 16px;
+}
+@media (max-width: 700px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* thuộc tính hidden luôn thắng các quy tắc display ở trên (sửa lỗi hàng hẹn giờ hiện ở chế độ từng hợp âm) */
+[hidden] {
+  display: none !important;
+}

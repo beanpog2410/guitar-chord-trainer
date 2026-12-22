@@ -1,312 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luyện hợp âm guitar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: tập trung, ấm, như một người thầy kiên nhẫn
-   IDEA: tấm thẻ hợp âm dựng trên cần đàn gỗ
-   PICTURE: sơ đồ hợp âm lớn + 12 cột nốt đang nghe thấy
-   COLOUR/TYPE: gỗ hồng đào sẫm, dây đàn ngà, nhấn san hô; đúng = xanh ngọc. Outfit + Inter
-   LAYOUT: sân khấu luyện tập ở trên, chọn hợp âm và cài đặt ở dưới */
-:root{color-scheme:light dark;--bg:light-dark(#f4ece2,#1c1210);--card:light-dark(#fffaf3,#2a1c17);--ink:light-dark(#22150f,#f3e7da);--mute:light-dark(#7a6455,#b39d8c);--line:light-dark(#e3d4c3,#3e2b23);--acc:#e8553d;--ok:#16a085;--wood:light-dark(#6b3b25,#4a2a1c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Outfit,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
-button,select,input{font:inherit;color:inherit}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
-.btn:focus-visible,.chip:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-header h1{font-size:clamp(28px,4vw,40px)}
-header p{margin:4px 0 0;color:var(--mute)}
-#mic.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,32px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,32px);position:relative;overflow:hidden}
-.stage.flash{animation:fl .7s}
-@keyframes fl{0%{box-shadow:0 0 0 0 #16a08599}100%{box-shadow:0 0 0 24px #16a08500}}
-.dia{display:flex;flex-direction:column;align-items:center;gap:8px}
-.dia svg{width:min(100%,300px);height:auto}
-.cname{font-size:clamp(56px,9vw,96px)}
-.next{color:var(--mute);font-size:14px}
-.right{display:flex;flex-direction:column;gap:16px}
-.status{font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);min-height:2.2em;line-height:1.1}
-.status.ok{color:var(--ok)}.status.bad{color:var(--acc)}
-.reps{display:flex;gap:8px}
-.reps i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
-.reps i.on{background:var(--ok);border-color:var(--ok)}
-.chroma{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:130px;align-items:end}
-.col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.bar{width:100%;border-radius:6px 6px 2px 2px;background:var(--line);height:2%;transition:height .08s}
-.col.exp .bar{background:var(--ok)}
-.col span{font-size:13px;color:var(--mute)}
-.col.exp span{color:var(--ok);font-weight:600}
-.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}
-.meter b{display:block;height:100%;width:0;background:var(--wood)}
-.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.timer{font-family:Outfit,sans-serif;font-size:28px}
-.hint{font-size:14px;color:var(--mute);margin:0}
-@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div class="wrap">
-<header>
-  <div><h1>Luyện hợp âm</h1><p>Đánh hợp âm, app nghe và chấm cho bạn.</p></div>
-  <button class="btn pri" id="mic">Bật micro</button>
-</header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luyện hợp âm guitar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Luyện hợp âm</h1>
+          <p>Đánh hợp âm, app nghe và chấm cho bạn.</p>
+        </div>
+        <button class="btn pri" id="mic">Bật micro</button>
+      </header>
 
-<section class="stage" id="stage">
-  <div class="dia">
-    <div class="cname big" id="cname">C</div>
-    <div id="svg"></div>
-    <div class="next" id="next"></div>
-  </div>
-  <div class="right">
-    <div class="row" id="modeRow">
-      <button class="btn" data-mode="single">Từng hợp âm</button>
-      <button class="btn" data-mode="switch">Chuyển hợp âm 60 giây</button>
+      <section class="stage" id="stage">
+        <div class="dia">
+          <div class="cname big" id="cname">C</div>
+          <div id="svg"></div>
+          <div class="next" id="next"></div>
+        </div>
+        <div class="right">
+          <div class="row" id="modeRow">
+            <button class="btn" data-mode="single">Từng hợp âm</button>
+            <button class="btn" data-mode="switch">Chuyển hợp âm 60 giây</button>
+          </div>
+          <div class="status" id="status">Bật micro rồi gảy hợp âm.</div>
+          <div class="reps" id="reps"></div>
+          <div class="row" id="timerRow" hidden>
+            <span class="timer" id="timer">60</span
+            ><span>giây · đã chuyển <b id="sw">0</b> lần · kỷ lục <b id="best">0</b></span>
+          </div>
+          <div class="chroma" id="chroma"></div>
+          <div class="meter" title="Âm lượng micro"><b id="lvl"></b><u id="gateMark"></u></div>
+          <div class="row">
+            <button class="btn" id="play">▶ Nghe mẫu</button>
+            <button class="btn" id="skip">Bỏ qua</button>
+            <button class="btn" id="startSw" hidden>Bắt đầu</button>
+          </div>
+          <p class="hint">
+            Cột xanh là các nốt hợp âm cần có. Cột càng cao là app nghe thấy nốt đó càng rõ. Hãy lên dây đàn trước khi
+            luyện.
+          </p>
+        </div>
+      </section>
     </div>
-    <div class="status" id="status">Bật micro rồi gảy hợp âm.</div>
-    <div class="reps" id="reps"></div>
-    <div class="row" id="timerRow" hidden><span class="timer" id="timer">60</span><span>giây · đã chuyển <b id="sw">0</b> lần · kỷ lục <b id="best">0</b></span></div>
-    <div class="chroma" id="chroma"></div>
-    <div class="meter" title="Âm lượng micro"><b id="lvl"></b><u id="gateMark"></u></div>
-    <div class="row">
-      <button class="btn" id="play">▶ Nghe mẫu</button>
-      <button class="btn" id="skip">Bỏ qua</button>
-      <button class="btn" id="startSw" hidden>Bắt đầu</button>
+
+    <div class="wrap" style="padding-top: 0">
+      <div class="panel">
+        <div class="box">
+          <h2>Chọn hợp âm để luyện</h2>
+          <div id="groups"></div>
+          <p class="hint">Số nhỏ màu xanh: số lần bạn đã đánh đúng hợp âm đó.</p>
+        </div>
+        <div class="box">
+          <h2>Cài đặt</h2>
+          <label for="diff">Độ khắt khe khi chấm</label>
+          <select id="diff">
+            <option value="0">Dễ</option>
+            <option value="1" selected>Vừa</option>
+            <option value="2">Khó</option>
+          </select>
+          <label for="repN">Số lần đúng mỗi hợp âm</label>
+          <select id="repN">
+            <option>1</option>
+            <option>2</option>
+            <option selected>3</option>
+            <option>5</option>
+          </select>
+          <label for="order">Thứ tự</label>
+          <select id="order">
+            <option value="rand">Ngẫu nhiên</option>
+            <option value="seq">Theo danh sách</option>
+          </select>
+          <label for="gate">Ngưỡng micro (tăng nếu phòng ồn)</label>
+          <input type="range" id="gate" min="0.003" max="0.08" step="0.001" value="0.012" />
+          <label for="pair">Cặp hợp âm cho chế độ chuyển</label>
+          <select id="pair"></select>
+        </div>
+      </div>
     </div>
-    <p class="hint">Cột xanh là các nốt hợp âm cần có. Cột càng cao là app nghe thấy nốt đó càng rõ. Hãy lên dây đàn trước khi luyện.</p>
-  </div>
-</section>
-</div>
-
-<style>
-.panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:24px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.box h2{font-size:22px;margin-bottom:12px}
-.grp{margin-bottom:14px}
-.grp h3{font-size:14px;color:var(--mute);margin:0 0 8px;font-weight:600;display:flex;gap:10px;align-items:center}
-.grp h3 button{border:0;background:none;color:var(--acc);cursor:pointer;font-size:13px;padding:4px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;min-width:52px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600;position:relative}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip small{position:absolute;top:-7px;right:-6px;background:var(--ok);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:16px}
-label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
-select,input[type=range]{width:100%;min-height:44px}
-select{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;font-size:16px}
-@media(max-width:700px){.panel{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div class="wrap" style="padding-top:0">
-<div class="panel">
-  <div class="box">
-    <h2>Chọn hợp âm để luyện</h2>
-    <div id="groups"></div>
-    <p class="hint">Số nhỏ màu xanh: số lần bạn đã đánh đúng hợp âm đó.</p>
-  </div>
-  <div class="box">
-    <h2>Cài đặt</h2>
-    <label for="diff">Độ khắt khe khi chấm</label>
-    <select id="diff"><option value="0">Dễ</option><option value="1" selected>Vừa</option><option value="2">Khó</option></select>
-    <label for="repN">Số lần đúng mỗi hợp âm</label>
-    <select id="repN"><option>1</option><option>2</option><option selected>3</option><option>5</option></select>
-    <label for="order">Thứ tự</label>
-    <select id="order"><option value="rand">Ngẫu nhiên</option><option value="seq">Theo danh sách</option></select>
-    <label for="gate">Ngưỡng micro (tăng nếu phòng ồn)</label>
-    <input type="range" id="gate" min="0.003" max="0.08" step="0.001" value="0.012">
-    <label for="pair">Cặp hợp âm cho chế độ chuyển</label>
-    <select id="pair"></select>
-  </div>
-</div>
-</div>
-
-<script>
-{
-const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const OPEN=[40,45,50,55,59,64];
-// frets: dây 6 (E trầm) → dây 1 (e cao); -1 = không đánh
-const CH=[
- ['Cơ bản',[['C',[-1,3,2,0,1,0],[0,3,2,0,1,0]],['D',[-1,-1,0,2,3,2],[0,0,0,1,3,2]],['E',[0,2,2,1,0,0],[0,2,3,1,0,0]],['G',[3,2,0,0,0,3],[2,1,0,0,0,3]],['A',[-1,0,2,2,2,0],[0,0,1,2,3,0]],['Am',[-1,0,2,2,1,0],[0,0,2,3,1,0]],['Em',[0,2,2,0,0,0],[0,2,3,0,0,0]],['Dm',[-1,-1,0,2,3,1],[0,0,0,2,3,1]]]],
- ['Hợp âm 7',[['E7',[0,2,0,1,0,0],[0,2,0,1,0,0]],['A7',[-1,0,2,0,2,0],[0,0,2,0,3,0]],['D7',[-1,-1,0,2,1,2],[0,0,0,2,1,3]],['G7',[3,2,0,0,0,1],[3,2,0,0,0,1]],['C7',[-1,3,2,3,1,0],[0,3,2,4,1,0]],['B7',[-1,2,1,2,0,2],[0,2,1,3,0,4]],['Am7',[-1,0,2,0,1,0],[0,0,2,0,1,0]],['Em7',[0,2,0,0,0,0],[0,2,0,0,0,0]]]],
- ['Màu sắc (maj7, sus, add9)',[['Cmaj7',[-1,3,2,0,0,0],[0,3,2,0,0,0]],['Fmaj7',[-1,-1,3,2,1,0],[0,0,3,2,1,0]],['Dmaj7',[-1,-1,0,2,2,2],[0,0,0,1,1,1]],['Asus2',[-1,0,2,2,0,0],[0,0,1,2,0,0]],['Asus4',[-1,0,2,2,3,0],[0,0,1,2,3,0]],['Dsus2',[-1,-1,0,2,3,0],[0,0,0,1,3,0]],['Dsus4',[-1,-1,0,2,3,3],[0,0,0,1,2,3]],['Cadd9',[-1,3,2,0,3,0],[0,2,1,0,3,0]]]],
- ['Hợp âm chặn',[['F',[1,3,3,2,1,1],[1,3,4,2,1,1]],['Bm',[-1,2,4,4,3,2],[0,1,3,4,2,1]],['F#m',[2,4,4,2,2,2],[1,3,4,1,1,1]],['Bb',[-1,1,3,3,3,1],[0,1,2,3,4,1]],['Gm',[3,5,5,3,3,3],[1,3,4,1,1,1]],['Cm',[-1,3,5,5,4,3],[0,1,3,4,2,1]]]]
-];
-const ALL={};
-for(const[,list]of CH)for(const[n,f,fi]of list){
-  const t=new Array(12).fill(0),pcs=new Set();
-  f.forEach((fr,s)=>{if(fr<0)return;const m=OPEN[s]+fr,pc=m%12;pcs.add(pc);t[pc]+=1;t[(pc+7)%12]+=.25;t[(pc+4)%12]+=.1});
-  ALL[n]={n,f,fi,pcs,t:center(t)};
-}
-function center(v){const m=v.reduce((a,b)=>a+b)/12;const c=v.map(x=>x-m);const l=Math.hypot(...c)||1;return c.map(x=>x/l)}
-
-const store={get(k,d){try{const v=localStorage.getItem('lha_'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('lha_'+k,JSON.stringify(v))}catch{}}};
-let sel=new Set(store.get('sel',['C','G','D','Em','Am']));
-let stats=store.get('stats',{}),best=store.get('best',0);
-const $=id=>document.getElementById(id);
-
-// ---------- sơ đồ hợp âm ----------
-function diagram(c){
-  const W=200,H=250,x0=30,y0=56,sx=28,fy=36,NF=5;
-  const played=c.f.filter(x=>x>0),mx=Math.max(...played,0),mn=Math.min(...played);
-  const base=mx>5?mn:1;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sơ đồ hợp âm ${c.n}">`;
-  s+=`<rect x="${x0}" y="${y0}" width="${sx*5}" height="${fy*NF}" fill="var(--wood)" opacity=".12" rx="4"/>`;
-  if(base===1)s+=`<rect x="${x0-2}" y="${y0-6}" width="${sx*5+4}" height="7" rx="2" fill="var(--ink)"/>`;
-  else s+=`<text x="${x0-10}" y="${y0+fy/2+5}" text-anchor="end" font-size="15" fill="var(--mute)">${base}fr</text>`;
-  for(let i=1;i<=NF;i++)s+=`<line x1="${x0}" x2="${x0+sx*5}" y1="${y0+i*fy}" y2="${y0+i*fy}" stroke="var(--mute)" stroke-width="2"/>`;
-  for(let i=0;i<6;i++)s+=`<line x1="${x0+i*sx}" x2="${x0+i*sx}" y1="${y0}" y2="${y0+fy*NF}" stroke="var(--ink)" stroke-width="${2.6-i*.3}"/>`;
-  // barre
-  const byF={};c.fi.forEach((fn,i)=>{if(fn&&c.f[i]>0){const k=fn+'_'+c.f[i];(byF[k]=byF[k]||[]).push(i)}});
-  const barred=new Set();
-  for(const k in byF){const a=byF[k];if(a.length>1){const fr=c.f[a[0]]-base+1,y=y0+(fr-.5)*fy;
-    s+=`<rect x="${x0+a[0]*sx-11}" y="${y-11}" width="${(a[a.length-1]-a[0])*sx+22}" height="22" rx="11" fill="var(--acc)"/>`;
-    s+=`<text x="${x0+(a[0]+a[a.length-1])/2*sx}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${k.split('_')[0]}</text>`;
-    a.forEach(i=>barred.add(i))}}
-  c.f.forEach((fr,i)=>{const x=x0+i*sx;
-    if(fr<0)s+=`<text x="${x}" y="${y0-16}" text-anchor="middle" font-size="16" fill="var(--mute)">×</text>`;
-    else if(fr===0)s+=`<circle cx="${x}" cy="${y0-21}" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
-    else if(!barred.has(i)){const y=y0+(fr-base+.5)*fy;
-      s+=`<circle cx="${x}" cy="${y}" r="12" fill="var(--acc)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${c.fi[i]||''}</text>`}});
-  ['E','A','D','G','B','e'].forEach((n,i)=>s+=`<text x="${x0+i*sx}" y="${y0+fy*NF+22}" text-anchor="middle" font-size="13" fill="var(--mute)">${n}</text>`);
-  return s+'</svg>';
-}
-
-// ---------- chọn hợp âm ----------
-function renderGroups(){
-  $('groups').innerHTML=CH.map(([g,list],gi)=>`<div class="grp"><h3>${g}<button data-g="${gi}">chọn cả nhóm</button></h3><div class="chips">${list.map(([n])=>`<button class="chip${sel.has(n)?' on':''}" data-c="${n}" aria-pressed="${sel.has(n)}">${n}${stats[n]?`<small>${stats[n]}</small>`:''}</button>`).join('')}</div></div>`).join('');
-  const names=Object.keys(ALL),cur=$('pair').value;
-  const pairs=[['C','G'],['G','D'],['Am','Em'],['C','Am'],['D','A'],['E','A'],['G','Em'],['C','F'],['Am','Dm'],['D','Bm'],['G','Cadd9']];
-  $('pair').innerHTML=pairs.map(p=>`<option value="${p}">${p[0]} ↔ ${p[1]}</option>`).join('');
-  if(cur)$('pair').value=cur;
-}
-$('groups').addEventListener('click',e=>{
-  const c=e.target.closest('[data-c]'),g=e.target.closest('[data-g]');
-  if(c){const n=c.dataset.c;if(sel.has(n)){if(sel.size>1)sel.delete(n)}else sel.add(n)}
-  if(g){const l=CH[g.dataset.g][1].map(x=>x[0]);const all=l.every(n=>sel.has(n));l.forEach(n=>all?sel.delete(n):sel.add(n));if(!sel.size)sel.add(l[0])}
-  store.set('sel',[...sel]);renderGroups();if(mode==='single'&&!sel.has(target))nextChord();
-});
-
-// ---------- trạng thái luyện ----------
-let mode='single',queue=[],target='C',reps=0,swCount=0,swEnd=0,swTimer=null;
-const DIFF=[[.45,.06],[.58,.03],[.7,.01]];
-function setStatus(t,c=''){const s=$('status');s.textContent=t;s.className='status '+c}
-function show(){
-  const c=ALL[target];$('cname').textContent=c.n;$('svg').innerHTML=diagram(c);
-  const need=mode==='single'?+$('repN').value:0;
-  $('reps').innerHTML=Array.from({length:need},(_,i)=>`<i class="${i<reps?'on':''}"></i>`).join('');
-  $('next').textContent=mode==='single'&&queue.length?'Tiếp theo: '+queue[0]:'';
-  document.querySelectorAll('.col').forEach((el,i)=>el.classList.toggle('exp',c.pcs.has(i)));
-}
-function nextChord(){
-  if(!queue.length){let l=[...sel];if($('order').value==='rand'){for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}if(l.length>1&&l[0]===target)l.push(l.shift())}queue=l}
-  target=queue.shift();reps=0;show();
-}
-function setMode(m){
-  mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('pri',b.dataset.mode===m));
-  $('timerRow').hidden=$('startSw').hidden=m!=='switch';$('skip').hidden=m==='switch';
-  clearInterval(swTimer);swEnd=0;
-  if(m==='switch'){target=$('pair').value.split(',')[0];$('timer').textContent=60;$('sw').textContent=0;$('best').textContent=best;setStatus('Bấm Bắt đầu, rồi đổi qua lại giữa hai hợp âm càng nhanh càng tốt.');show()}
-  else{queue=[];nextChord();setStatus(stream?'Gảy hợp âm '+target+'.':'Bật micro rồi gảy hợp âm.')}
-}
-$('modeRow').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
-$('pair').onchange=()=>mode==='switch'&&setMode('switch');
-$('repN').onchange=()=>show();
-$('skip').onclick=()=>{nextChord();setStatus('Gảy hợp âm '+target+'.')};
-$('startSw').onclick=()=>{
-  if(!stream){setStatus('Hãy bật micro trước.','bad');return}
-  swCount=0;$('sw').textContent=0;target=$('pair').value.split(',')[0];show();
-  swEnd=performance.now()+60000;setStatus('Bắt đầu! Gảy '+target+'.');
-  clearInterval(swTimer);swTimer=setInterval(()=>{const r=Math.max(0,Math.ceil((swEnd-performance.now())/1000));$('timer').textContent=r;
-    if(!r){clearInterval(swTimer);swEnd=0;if(swCount>best){best=swCount;store.set('best',best);$('best').textContent=best;setStatus(`Hết giờ: ${swCount} lần, kỷ lục mới!`,'ok')}else setStatus(`Hết giờ: ${swCount} lần chuyển.`)}},250);
-};
-function success(){
-  stats[target]=(stats[target]||0)+1;store.set('stats',stats);
-  const st=$('stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
-  if(mode==='switch'){
-    if(!swEnd){setStatus('Đúng rồi! Bấm Bắt đầu để tính giờ.','ok');return}
-    swCount++;$('sw').textContent=swCount;const[a,b]=$('pair').value.split(',');target=target===a?b:a;show();setStatus('Đúng! Giờ chuyển sang '+target+'.','ok');return;
-  }
-  reps++;show();
-  if(reps>=+$('repN').value){setStatus('Tuyệt! '+target+' xong.','ok');setTimeout(()=>{nextChord();setStatus('Gảy hợp âm '+target+'.')},900)}
-  else setStatus(`Đúng rồi! Còn ${+$('repN').value-reps} lần nữa.`,'ok');
-  renderGroups();
-}
-
-// ---------- âm thanh mẫu (Karplus-Strong) ----------
-let ac=null;
-function ctx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
-$('play').onclick=()=>{
-  const a=ctx(),sr=a.sampleRate,c=ALL[target];let k=0;
-  c.f.forEach((fr,s)=>{if(fr<0)return;const m=OPEN[s]+fr,f=440*2**((m-69)/12),N=Math.round(sr/f),len=sr*2.5;
-    const buf=a.createBuffer(1,len,sr),d=buf.getChannelData(0),r=new Float32Array(N);
-    for(let i=0;i<N;i++)r[i]=Math.random()*2-1;
-    for(let i=0;i<len;i++){const j=i%N,n=(j+1)%N;d[i]=r[j];r[j]=.996*.5*(r[j]+r[n])}
-    const src=a.createBufferSource(),g=a.createGain();g.gain.value=.22;src.buffer=buf;src.connect(g).connect(a.destination);src.start(a.currentTime+k*.035);k++});
-};
-
-// ---------- nghe & nhận diện ----------
-$('chroma').innerHTML=NOTES.map(n=>`<div class="col"><div class="bar"></div><span>${n}</span></div>`).join('');
-const bars=[...document.querySelectorAll('.bar')];
-let stream=null,an=null,fd,td,chroma=new Array(12).fill(0),slow=0,ev=null,quiet=0;
-$('mic').onclick=async()=>{
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('mic').textContent='Bật micro';$('mic').classList.remove('on');return}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const a=ctx();an=a.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;
-    a.createMediaStreamSource(stream).connect(an);
-    fd=new Float32Array(an.frequencyBinCount);td=new Float32Array(2048);
-    $('mic').textContent='Micro đang bật';$('mic').classList.add('on');
-    setStatus(mode==='switch'?'Micro sẵn sàng. Bấm Bắt đầu.':'Gảy hợp âm '+target+'.');loop();
-  }catch(err){stream=null;setStatus('Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.','bad')}
-};
-function readChroma(){
-  an.getFloatFrequencyData(fd);const sr=ac.sampleRate,bw=sr/an.fftSize;
-  const lo=Math.floor(70/bw),hi=Math.ceil(1400/bw),v=new Array(12).fill(0);
-  let mx=0;const mag=new Float32Array(hi+2);
-  for(let k=lo-1;k<=hi+1;k++){mag[k]=10**(fd[k]/20);if(mag[k]>mx)mx=mag[k]}
-  for(let k=lo;k<=hi;k++){const m=mag[k];if(m<mx*.04||m<mag[k-1]||m<mag[k+1])continue;
-    const a=mag[k-1],c=mag[k+1],p=.5*(a-c)/(a-2*m+c||1),f=(k+p)*bw;
-    const midi=69+12*Math.log2(f/440),r=Math.round(midi);if(Math.abs(midi-r)>.35)continue;
-    v[((r%12)+12)%12]+=m}
-  return v;
-}
-function scoreAll(v){const c=center(v),out=[];for(const n in ALL){let s=0;for(let i=0;i<12;i++)s+=c[i]*ALL[n].t[i];out.push([n,s])}return out.sort((a,b)=>b[1]-a[1])}
-function loop(){
-  if(!stream)return;requestAnimationFrame(loop);
-  an.getFloatTimeDomainData(td);let e=0;for(const x of td)e+=x*x;const rms=Math.sqrt(e/td.length);
-  const gate=+$('gate').value,now=performance.now();
-  $('lvl').style.width=Math.min(100,rms/.1*100)+'%';$('gateMark').style.left=Math.min(100,gate/.1*100)+'%';
-  const onset=rms>gate&&rms>slow*1.7&&(!ev||now-ev.t>300);
-  slow=slow*.95+rms*.05;
-  if(onset){ev={t:now,frames:0,hit:0,votes:{},done:false};chroma.fill(0)}
-  if(ev&&rms>gate){
-    quiet=0;ev.frames++;const v=readChroma();for(let i=0;i<12;i++)chroma[i]=chroma[i]*.6+v[i]*.4;
-    const mx=Math.max(...chroma)||1;chroma.forEach((x,i)=>bars[i].style.height=Math.max(2,x/mx*100)+'%');
-    if(ev.frames>3&&!ev.done){
-      const sc=scoreAll(chroma),[th,mg]=DIFF[$('diff').value],ts=sc.find(x=>x[0]===target)[1];
-      ev.votes[sc[0][0]]=(ev.votes[sc[0][0]]||0)+1;
-      if(ts>th&&ts>=sc[0][1]-mg)ev.hit++;
-      if(ev.hit>=5){ev.done=true;success()}
-    }
-  }else if(ev){
-    if(++quiet>12){
-      if(!ev.done&&ev.frames>10){const top=Object.entries(ev.votes).sort((a,b)=>b[1]-a[1])[0];
-        setStatus(top&&top[0]!==target?`Chưa đúng, nghe giống ${top[0]}. Thử lại ${target} nhé.`:`Chưa rõ, gảy lại ${target} đều tay hơn.`,'bad')}
-      ev=null;bars.forEach(b=>b.style.height='2%');
-    }
-  }
-}
-renderGroups();setMode('single');
-}
-</script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
