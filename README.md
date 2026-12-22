@@ -6,10 +6,15 @@ Trang công khai: https://beanpog2410.github.io/guitar-chord-trainer/
 
 ## Tính năng
 
-- 30 hợp âm chia theo nhóm: cơ bản, hợp âm 7, maj7/sus/add9, hợp âm chặn.
-- Chế độ **Từng hợp âm**: đánh đúng đủ số lần thì chuyển sang hợp âm kế tiếp.
-- Chế độ **Chuyển hợp âm 60 giây**: đổi qua lại giữa hai hợp âm, đếm số lần và lưu kỷ lục.
-- Nút **Nghe mẫu** phát tiếng hợp âm để so.
+- **Luyện hợp âm:** thư viện 200 hợp âm (504 thế bấm sinh tự động, chia 4 cấp độ), hiện cấu tạo hợp âm, nút Thế khác.
+  - Chế độ **Từng hợp âm**: đánh đúng đủ số lần thì chuyển sang hợp âm kế tiếp.
+  - Chế độ **Chuyển hợp âm 60 giây**: chấm liên tục, bắt kịp đổi hợp âm mỗi 0,5 giây.
+  - Chế độ **Kiểm tra từng dây**: gảy lần lượt từng dây, app báo dây đúng, câm hoặc sai phím.
+  - **Thu mẫu của tôi**: gảy 3 lần để app chấm theo tiếng cây đàn của bạn.
+- **Vòng hợp âm:** vòng có sẵn ở 12 giọng hoặc tự nhập, metronome, nhạc nền tự sinh (trống, bass, tiếng đệm) theo điệu ballad, slow rock, pop, bossa nova; chấm đổi hợp âm đúng giờ theo ô nhịp.
+- **Học nhạc lý:** cấu tạo hợp âm, nốt trên cần đàn, giọng và capo, âm giai, luyện tai, câu nốt ngắn có chấm.
+- **Lên dây:** tự nhận dây, kim lệch theo cent; Chuẩn, Drop D, Hạ nửa cung.
+- Cài được như ứng dụng từ Chrome hoặc Edge, chạy khi không có mạng.
 - Trang **Chấm thử trên bản thu** (`test.html`): chạy bộ chấm trên file WAV và hiện bảng nhầm lẫn.
 - Tiến độ được lưu trong trình duyệt (localStorage).
 
@@ -38,12 +43,13 @@ Các lệnh khác:
 
 ```
 src/
-  music/    nốt, thế bấm hợp âm (không biết gì về âm thanh)
-  dsp/      FFT, chroma, so khớp hợp âm, bộ nhận theo khung (không biết gì về giao diện)
-  audio/    micro, âm mẫu Karplus-Strong
-  ui/       sơ đồ hợp âm, màn hình luyện
+  music/    nốt, công thức hợp âm, sinh thế bấm, giọng, âm giai, điệu đệm, vòng hợp âm
+  dsp/      FFT, chroma, so khớp hợp âm, YIN, nhận nốt, kiểm tra từng dây (không biết gì về giao diện)
+  audio/    micro, âm mẫu Karplus-Strong, metronome và nhạc nền
+  ui/       sơ đồ hợp âm, cần đàn, các màn hình
   harness/  trang chấm thử trên file WAV
-tests/      test cho music/, dsp/ và giao diện
+tests/      test cho music/, dsp/, audio/ và giao diện
+tools/      plugin sinh service worker, script vẽ biểu tượng
 ```
 
 `dsp/` là hàm thuần: nhận mảng mẫu âm thanh, trả về chroma và điểm từng hợp âm. Nhờ vậy cùng một code chạy với micro, với file thu sẵn và trong test.
