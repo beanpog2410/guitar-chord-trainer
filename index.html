@@ -21,7 +21,10 @@
           <h1>Luyện hợp âm</h1>
           <p>Đánh hợp âm, app nghe và chấm cho bạn.</p>
         </div>
-        <button class="btn pri" id="mic">Bật micro</button>
+        <div class="hact">
+          <button class="btn small" id="guideShow" hidden>Hướng dẫn</button>
+          <button class="btn pri" id="mic">Bật micro</button>
+        </div>
       </header>
       <nav class="tabs" id="tabs" aria-label="Chọn màn hình">
         <button class="tab" data-view="practice">Luyện hợp âm</button>
@@ -29,6 +32,35 @@
         <button class="tab" data-view="learn">Học nhạc lý</button>
         <button class="tab" data-view="tuner">Lên dây</button>
       </nav>
+      <p class="hint viewhint" id="viewHint"></p>
+
+      <section class="guide" id="guide" aria-labelledby="guideTitle" hidden>
+        <div class="guide-head">
+          <h2 id="guideTitle">Bắt đầu ở đây</h2>
+          <button class="btn small" id="guideHide">Đã hiểu, ẩn đi</button>
+        </div>
+        <ol class="steps">
+          <li id="gStepMic">
+            <p><b>Bật micro.</b> Bấm nút dưới đây rồi chọn Cho phép khi trình duyệt hỏi. App chỉ nghe ngay trên máy.</p>
+            <button class="btn pri small" id="gMic">Bật micro</button>
+          </li>
+          <li>
+            <p><b>Lên dây đàn.</b> Đàn lệch dây thì app chấm sai. Gảy từng dây, chữ chuyển xanh là dây đã chuẩn.</p>
+            <button class="btn small" data-go="tuner">Mở Lên dây</button>
+          </li>
+          <li>
+            <p>
+              <b>Gảy hợp âm.</b> Ở Luyện hợp âm, bấm theo sơ đồ rồi quạt cả hợp âm. Đúng thì khung chớp xanh và app sang
+              hợp âm khác.
+            </p>
+            <button class="btn small" data-go="practice">Mở Luyện hợp âm</button>
+          </li>
+        </ol>
+        <p class="hint">
+          Bấm ▶ Nghe mẫu để nghe hợp âm trước. Trên iPhone, nếu không có tiếng thì tắt chế độ im lặng ở công tắc bên
+          hông máy.
+        </p>
+      </section>
 
       <div id="view-practice" class="view">
         <section class="stage" id="stage">

@@ -4,6 +4,7 @@ import { startPractice } from './ui/practice';
 import { startTuner } from './ui/tuner';
 import { startPlay } from './ui/play';
 import { startLearn } from './ui/learn';
+import { startGuide, VIEW_HINTS } from './ui/guide';
 import type { View } from './ui/view';
 
 type ViewId = 'practice' | 'play' | 'learn' | 'tuner';
@@ -28,7 +29,8 @@ function showView(id: ViewId): void {
   views[current].onShow?.(false);
   current = id;
   for (const [k, els] of Object.entries(sections)) els.forEach((e) => (e.hidden = k !== id));
-  document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => {
+  document.getElementById('viewHint')!.textContent = VIEW_HINTS[id];
+  document.querySelectorAll<HTMLElement>('#tabs [data-view]').forEach((b) => {
     if (b.dataset.view === id) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
@@ -42,6 +44,13 @@ document.getElementById('tabs')!.addEventListener('click', (e) => {
 });
 
 const $mic = document.getElementById('mic')!;
+const guide = startGuide(
+  (id) => {
+    showView(id as ViewId);
+    sections[id as ViewId][0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  () => $mic.click(),
+);
 function loop(): void {
   if (!mic) return;
   requestAnimationFrame(loop);
@@ -53,6 +62,7 @@ $mic.onclick = async () => {
     mic = null;
     $mic.textContent = 'Bật micro';
     $mic.classList.remove('on');
+    guide.setMic(false);
     Object.values(views).forEach((v) => v.onMic(null));
     return;
   }
@@ -60,6 +70,7 @@ $mic.onclick = async () => {
     mic = await openMic();
     $mic.textContent = 'Micro đang bật';
     $mic.classList.add('on');
+    guide.setMic(true);
     Object.values(views).forEach((v) => v.onMic(mic));
     loop();
   } catch {
