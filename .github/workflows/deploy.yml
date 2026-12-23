@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
-# Cần đặt Settings > Pages > Source thành "GitHub Actions" một lần.
+# Nên đặt Settings > Pages > Source thành "GitHub Actions". Nếu Source vẫn là một nhánh, GitHub còn chạy thêm
+# bản dựng "pages build and deployment" từ code gốc chưa build; bước chờ ở job deploy giữ cho bản này lên sau cùng.
 on:
   push:
     branches: [main]
@@ -10,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -39,5 +41,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Chờ bản dựng từ nhánh của Pages (nếu có) chạy xong
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 36); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment" and .status != "completed")] | length')
+            if [ "$n" = "0" ]; then exit 0; fi
+            echo "Còn $n bản dựng từ nhánh đang chạy, chờ 10 giây"
+            sleep 10
+          done
       - id: deployment
         uses: actions/deploy-pages@v4
