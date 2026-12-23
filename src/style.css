@@ -10,20 +10,25 @@
    LAYOUT: sân khấu luyện tập ở trên, chọn hợp âm và cài đặt ở dưới */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4ece2, #1c1210);
-  --card: light-dark(#fffaf3, #2a1c17);
-  --ink: light-dark(#22150f, #f3e7da);
-  --mute: light-dark(#7a6455, #b39d8c);
-  --line: light-dark(#e3d4c3, #3e2b23);
+  /* màu sáng; màu tối ở khối dưới. Không dùng light-dark() vì Safari trước bản 17.5 chưa hỗ trợ */
+  --bg: #f4ece2;
+  --card: #fffaf3;
+  --ink: #22150f;
+  --mute: #7a6455;
+  --line: #e3d4c3;
   --acc: #e8553d;
   --ok: #16a085;
-  --wood: light-dark(#6b3b25, #4a2a1c);
+  --wood: #6b3b25;
 }
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1210;
+    --card: #2a1c17;
+    --ink: #f3e7da;
+    --mute: #b39d8c;
+    --line: #3e2b23;
+    --wood: #4a2a1c;
+  }
 }
 * {
   box-sizing: border-box;
@@ -52,6 +57,16 @@ select,
 input {
   font: inherit;
   color: inherit;
+}
+/* chạm trên điện thoại: bấm là ăn ngay, không chờ xem có chạm đúp để phóng to hay không */
+button,
+select,
+input,
+label,
+summary,
+[data-s] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .btn {
   min-height: 44px;
@@ -723,4 +738,105 @@ input[type='text'] {
 #view-learn,
 #view-tuner {
   margin-top: calc(-1 * clamp(16px, 3vw, 36px));
+}
+
+/* phần trên cùng: nút hướng dẫn cạnh nút micro */
+.hact {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.viewhint {
+  margin: -8px 0 16px;
+}
+
+/* hướng dẫn bắt đầu, hiện cho người mới và mở lại được bằng nút Hướng dẫn */
+.guide {
+  background: var(--card);
+  border: 2px solid var(--acc);
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.guide h2 {
+  font-size: 24px;
+}
+.steps {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  counter-reset: st;
+}
+.steps li {
+  counter-increment: st;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: start;
+}
+.steps li::before {
+  content: counter(st);
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.steps li.done::before {
+  content: '✓';
+  background: var(--ok);
+}
+.steps p {
+  margin: 0;
+}
+.steps .btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+@media (max-width: 560px) {
+  header {
+    margin-bottom: 14px;
+  }
+  .hact {
+    width: 100%;
+  }
+  #mic {
+    flex: 1;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tab {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .stage {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .cname {
+    font-size: 56px;
+  }
+  .chroma {
+    height: 96px;
+  }
+  .guide {
+    padding: 16px;
+  }
 }
