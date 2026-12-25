@@ -15,11 +15,15 @@ function median(xs: number[]): number {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** Tóm tắt bản thu lên dây theo từng dây: trung vị độ lệch và tỉ lệ khung đã chuẩn. */
+/**
+ * Tóm tắt bản thu lên dây theo từng dây: trung vị độ lệch và tỉ lệ khung đã chuẩn. Bỏ các khung lệch quá
+ * 50 cent: đó thường là lúc đo nhầm quãng tám (bồi âm của dây trầm) chứ không phải dây lệch thật.
+ */
 export function tunerStats(frames: readonly TunerFrame[], inTuneCents = 3): StringStat[] {
   const by = new Map<number, number[]>();
   for (const f of frames)
-    if (f.string != null && f.cents != null) by.set(f.string, [...(by.get(f.string) ?? []), f.cents]);
+    if (f.string != null && f.cents != null && Math.abs(f.cents) <= 50)
+      by.set(f.string, [...(by.get(f.string) ?? []), f.cents]);
   return [...by.entries()]
     .sort((a, b) => b[0] - a[0])
     .map(([string, cs]) => ({

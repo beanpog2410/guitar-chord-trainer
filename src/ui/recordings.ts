@@ -170,7 +170,7 @@ export function timelineSvg(meta: RecordingMeta, peaks = meta.peaks ?? []): stri
   const WH = 50; // phần dạng sóng
   const H = WH + (meta.kind === 'tuner' ? 150 : 80);
   const x = (t: number) => (Math.max(0, Math.min(meta.seconds, t)) / meta.seconds) * W;
-  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tl" role="img" aria-label="Diễn biến bản thu">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="tl" role="img" aria-label="Diễn biến bản thu">`;
   s += `<path d="${wavePath(peaks, W, 4, WH - 8)}" fill="var(--wood)" opacity="0.55"/>`;
   s += `<line x1="0" y1="${WH}" x2="${W}" y2="${WH}" stroke="var(--line)"/>`;
   if (meta.kind === 'tuner') {
@@ -196,8 +196,8 @@ export function timelineSvg(meta: RecordingMeta, peaks = meta.peaks ?? []): stri
     if (path)
       s += `<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
     else
-      s += `<text x="${W / 2}" y="${mid - 6}" text-anchor="middle" font-size="13" fill="var(--mute)">Không có khung nào đo được cao độ</text>`;
-    s += `<text x="4" y="${top + 13}" font-size="11" fill="var(--mute)">+50 cent</text><text x="4" y="${top + h - 4}" font-size="11" fill="var(--mute)">−50 cent</text>`;
+      s += `<text x="${W / 2}" y="${mid - 6}" text-anchor="middle" font-size="16" fill="var(--mute)">Không có khung nào đo được cao độ</text>`;
+    s += `<text x="4" y="${top + 13}" font-size="15" fill="var(--mute)">+50 cent</text><text x="4" y="${top + h - 5}" font-size="15" fill="var(--mute)">−50 cent</text>`;
   } else {
     const top = WH + 8;
     const barLen = meta.settings.bpm ? (60 / meta.settings.bpm) * 4 : 2;
@@ -213,12 +213,12 @@ export function timelineSvg(meta: RecordingMeta, peaks = meta.peaks ?? []): stri
       const x0 = x(b.t),
         x1 = x(b.t + barLen);
       s += `<rect x="${x0}" y="${top}" width="${Math.max(1, x1 - x0 - 1)}" height="36" rx="3" fill="${fill}" opacity="0.85"/>`;
-      s += `<text x="${x0 + 3}" y="${top + 23}" font-size="12" fill="#fff">${b.chord}</text>`;
+      s += `<text x="${x0 + 3}" y="${top + 23}" font-size="15" fill="#fff">${b.chord}</text>`;
     }
     for (const st of meta.strums)
       s += `<line x1="${x(st.t)}" y1="${top + 42}" x2="${x(st.t)}" y2="${top + 62}" stroke="${st.type === 'success' ? 'var(--ok)' : 'var(--acc)'}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     if (!meta.bars.length)
-      s += `<text x="${W / 2}" y="${top + 23}" text-anchor="middle" font-size="13" fill="var(--mute)">Lúc thu chưa bấm Bắt đầu nên chưa có ô nhịp</text>`;
+      s += `<text x="${W / 2}" y="${top + 23}" text-anchor="middle" font-size="16" fill="var(--mute)">Lúc thu chưa bấm Bắt đầu nên chưa có ô nhịp</text>`;
   }
   return (
     s +
@@ -260,7 +260,7 @@ export function recordingList(container: HTMLElement, kind: Kind): RecordingList
     ph?.setAttribute('x1', String(xx));
     ph?.setAttribute('x2', String(xx));
     const pb = q<HTMLButtonElement>('[data-act="play"]');
-    if (pb) pb.textContent = audio.paused ? '▶ Phát' : '⏸ Tạm dừng';
+    if (pb) pb.textContent = audio.paused ? '▶ Phát' : '❚❚ Tạm dừng';
     const tm = q<HTMLElement>('.ptime');
     if (tm) tm.textContent = `${fmtTime(t)} / ${fmtTime(dur)}`;
   }
