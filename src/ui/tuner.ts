@@ -3,7 +3,9 @@ import { rms } from '../dsp/chroma';
 import { yin } from '../dsp/yin';
 import { noteNameWithOctave } from '../music/notes';
 import { TUNINGS, nearestNote, nearestString, type Tuning } from '../music/tunings';
+import type { TunerFrame } from '../recordings';
 import { store } from '../storage';
+import { recordControl, recordingList } from './recordings';
 import type { View } from './view';
 
 /** Trong khoảng này (cent) coi là đã chuẩn. */
@@ -19,12 +21,18 @@ export class PitchTracker {
   private lastGood = -Infinity;
   gate = 0.008;
   minClarity = 0.85;
+  /** Kết quả YIN của khung gần nhất, chưa làm mượt (để ghi vào bản thu). */
+  lastRaw: { freq: number; clarity: number } | null = null;
+  lastLevel = 0;
 
   /** Trả về tần số đã làm mượt, hoặc null nếu không có nốt rõ. */
   push(buf: Float32Array, sampleRate: number, now: number): number | null {
     const level = rms(buf);
+    this.lastLevel = level;
+    this.lastRaw = null;
     if (level > this.gate) {
       const p = yin(buf, sampleRate);
+      if (p) this.lastRaw = { freq: p.freq, clarity: p.clarity };
       if (p && p.clarity >= this.minClarity) {
         // nhảy sang nốt khác hẳn (quá 1 nửa cung): bắt đầu lại
         if (this.recent.length && Math.abs(12 * Math.log2(p.freq / this.recent[this.recent.length - 1])) > 1) {
@@ -93,6 +101,25 @@ export function startTuner(): View {
   const done = new Set<number>();
   const tracker = new PitchTracker();
   let mic: MicInput | null = null;
+  // kết quả hiển thị gần nhất, để ghi vào bản thu
+  let shownCents: number | null = null;
+  let shownString: number | null = null;
+  let frames: TunerFrame[] = [];
+  const list = recordingList(el('tRecList'), 'tuner');
+  const recorder = recordControl('tuner', el<HTMLButtonElement>('tRec'), el('tRecNote'), {
+    onStart: () => (frames = []),
+    collect: () => ({
+      settings: {
+        a4,
+        tuning: tuning.id,
+        inTuneCents: IN_TUNE_CENTS,
+        autoString: $auto.checked,
+        selectedString: selected == null ? null : 6 - selected,
+      },
+      frames,
+    }),
+    onSaved: () => void list.refresh(),
+  });
 
   function renderStrings(active: number | null): void {
     el('tStrings').innerHTML = tuning.strings
@@ -104,6 +131,8 @@ export function startTuner(): View {
   }
 
   function show(freq: number | null): void {
+    shownCents = null;
+    shownString = null;
     if (freq == null) {
       el('tNote').textContent = '–';
       el('tCents').textContent = mic ? 'Gảy một dây' : 'Bật micro để lên dây';
@@ -132,6 +161,8 @@ export function startTuner(): View {
       active = selected;
     }
     el('tNote').textContent = label;
+    shownCents = cents;
+    shownString = active == null ? null : 6 - active;
     const ok = Math.abs(cents) <= IN_TUNE_CENTS;
     if (ok && active != null) done.add(active);
     el('tCents').textContent = ok
@@ -171,13 +202,32 @@ export function startTuner(): View {
   return {
     onMic(m) {
       mic = m;
+      recorder.setMic(m);
       show(null);
     },
     onFrame(window, now) {
       if (!mic) return;
       // YIN chỉ cần khoảng 4096 mẫu cuối (đủ cho 2 chu kỳ của nốt thấp nhất)
       const n = Math.min(window.length, mic.sampleRate > 50000 ? 8192 : 4096);
-      show(tracker.push(window.subarray(window.length - n), mic.sampleRate, now));
+      const hz = tracker.push(window.subarray(window.length - n), mic.sampleRate, now);
+      show(hz);
+      const t = recorder.now();
+      if (t != null)
+        frames.push({
+          t: +t.toFixed(3),
+          raw: tracker.lastRaw ? +tracker.lastRaw.freq.toFixed(3) : null,
+          clarity: tracker.lastRaw ? +tracker.lastRaw.clarity.toFixed(3) : null,
+          hz: hz == null ? null : +hz.toFixed(3),
+          cents: shownCents == null ? null : +shownCents.toFixed(2),
+          string: shownString,
+          level: +tracker.lastLevel.toFixed(5),
+        });
+    },
+    onShow(visible) {
+      if (!visible) {
+        void recorder.stop();
+        list.stopPlayback();
+      }
     },
   };
 }

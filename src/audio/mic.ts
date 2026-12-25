@@ -16,6 +16,8 @@ export function audioContext(): AudioContext {
 export interface MicInput {
   stream: MediaStream;
   analyser: AnalyserNode;
+  /** Nguồn micro trong đồ thị Web Audio, để nối thêm bộ thu. */
+  source: MediaStreamAudioSourceNode;
   sampleRate: number;
   /** Đọc cửa sổ mẫu mới nhất vào bộ đệm và trả về bộ đệm đó. */
   read(): Float32Array;
@@ -36,6 +38,7 @@ export async function openMic(): Promise<MicInput> {
   return {
     stream,
     analyser,
+    source: src,
     sampleRate: a.sampleRate,
     read() {
       analyser.getFloatTimeDomainData(buf);

@@ -840,3 +840,62 @@ input[type='text'] {
     padding: 16px;
   }
 }
+
+/* bản thu */
+.btn.rec {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+.btn.danger {
+  color: var(--acc);
+}
+.recbox {
+  margin-top: 24px;
+}
+.reclist {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rec-item {
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.rec-head {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 10px 14px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.rec-head span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.rec-item.open .rec-head {
+  background: var(--bg);
+}
+.rec-body {
+  padding: 10px 14px 14px;
+  display: grid;
+  gap: 10px;
+}
+.tlwrap {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.tl {
+  display: block;
+  width: 100%;
+  height: auto;
+}

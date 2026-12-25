@@ -7,8 +7,10 @@ import { LIBRARY_BY_NAME } from '../music/library';
 import { PROGRESSIONS, parseCustom, progressionChords } from '../music/progressions';
 import { STYLES, STYLE_BY_ID, type Style } from '../music/styles';
 import { ROOT_NAMES, keyName } from '../music/theory';
+import type { PlayStrum } from '../recordings';
 import { store } from '../storage';
 import { chordDiagram } from './diagram';
+import { recordControl, recordingList } from './recordings';
 import type { View } from './view';
 
 /** Đổi đúng hợp âm trong khoảng này quanh phách đầu ô nhịp thì tính là đúng giờ (giây). */
@@ -81,6 +83,27 @@ export function startPlay(): View {
   let strums = new Map<number, number[]>(); // ô nhịp → các lần gảy được nhận đúng
   let currentBar = -1;
   let lastPassReported = -1;
+  let recStrums: PlayStrum[] = [];
+  const list = recordingList(el('pRecList'), 'play');
+  const recorder = recordControl('play', el<HTMLButtonElement>('pRec'), el('pRecNote'), {
+    onStart: () => (recStrums = []),
+    collect: (seconds, t0) => {
+      return {
+        settings: {
+          bpm: +$bpm.value,
+          style: style().id,
+          chords: [...chords],
+          difficulty: rec?.difficulty.label ?? DIFFICULTIES[0].label,
+          windowSeconds: ON_TIME_WINDOW,
+        },
+        bars: bars
+          .filter((b) => b.time - t0 >= -0.05 && b.time - t0 <= seconds)
+          .map((b) => ({ index: b.index, chord: b.chord, t: +(b.time - t0).toFixed(3), result: b.result ?? null })),
+        strums: recStrums,
+      };
+    },
+    onSaved: () => void list.refresh(),
+  });
 
   function save(): void {
     store.set('play', {
@@ -247,6 +270,16 @@ export function startPlay(): View {
   }
 
   function onEvent(e: RecognizerEvent): void {
+    const t0 = recorder.t0();
+    if (t0 != null && (e.type === 'success' || e.type === 'miss')) {
+      const at = (e.type === 'success' ? e.strumTime : e.time) / 1000 - t0;
+      recStrums.push({
+        t: +at.toFixed(3),
+        chord: e.target,
+        type: e.type,
+        ...(e.type === 'miss' ? { heardAs: e.heardAs } : {}),
+      });
+    }
     if (e.type !== 'success') return;
     // gán lần gảy cho ô nhịp có phách đầu gần nhất và đúng hợp âm đó
     // lần gảy được phát hiện trễ hơn tiếng gảy thật khoảng nửa đoạn đo âm lượng (≈ 20 ms)
@@ -290,6 +323,7 @@ export function startPlay(): View {
   return {
     onMic(m) {
       mic = m;
+      recorder.setMic(m);
       rec = m
         ? new ChordRecognizer({ sampleRate: m.sampleRate, templates: templatesFor(), difficulty: DIFFICULTIES[0] })
         : null;
@@ -301,7 +335,11 @@ export function startPlay(): View {
       evs.forEach(onEvent);
     },
     onShow(visible) {
-      if (!visible) stop();
+      if (!visible) {
+        stop();
+        void recorder.stop();
+        list.stopPlayback();
+      }
     },
   };
 }

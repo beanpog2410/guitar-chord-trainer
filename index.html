@@ -165,6 +165,12 @@
           </div>
           <input type="range" id="pBpm" min="40" max="200" step="1" value="80" aria-label="Tempo" />
           <div class="status" id="pStatus">Chọn vòng hợp âm và điệu, rồi bấm Bắt đầu.</div>
+          <div class="row">
+            <button class="btn" id="pRec" aria-pressed="false">⏺ Thu lại</button>
+          </div>
+          <p class="hint" id="pRecNote">
+            Bấm Thu lại rồi Bắt đầu để lưu cả lượt chơi kèm kết quả chấm từng ô nhịp, xem lại chỗ app chấm sai.
+          </p>
         </div>
       </section>
       <div class="panel">
@@ -192,6 +198,11 @@
           <label class="check"><input type="checkbox" id="pPad" /> Tiếng đệm</label>
           <label class="check"><input type="checkbox" id="pAuto" /> Tự tăng tempo khi đạt 80% ô nhịp đúng giờ</label>
         </div>
+      </div>
+      <div class="box recbox">
+        <h2>Bản thu vòng hợp âm</h2>
+        <ul class="reclist" id="pRecList"></ul>
+        <p class="hint">Bản thu chỉ lưu trong trình duyệt trên máy này, tối đa 5 phút mỗi lần.</p>
       </div>
     </div>
 
@@ -221,8 +232,19 @@
             Gảy từng dây một và để dây ngân. Kim ở giữa và chữ chuyển xanh là dây đã chuẩn (lệch không quá 3 cent). Bấm
             vào một dây để chỉ lên dây đó.
           </p>
+          <div class="row">
+            <button class="btn" id="tRec" aria-pressed="false">⏺ Thu lại</button>
+          </div>
+          <p class="hint" id="tRecNote">
+            Thu lại khi lên dây để xem kim lệch thế nào theo thời gian, hoặc tải file gửi đi nhờ kiểm tra.
+          </p>
         </div>
       </section>
+      <div class="box recbox">
+        <h2>Bản thu lên dây</h2>
+        <ul class="reclist" id="tRecList"></ul>
+        <p class="hint">Bản thu chỉ lưu trong trình duyệt trên máy này, tối đa 5 phút mỗi lần.</p>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
