@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PcmBuffer, encodeWav, int16ToFloat32 } from '../src/audio/pcm';
-import { fileBase, type PlayMeta, type TunerMeta } from '../src/recordings';
-import { timelineSvg } from '../src/ui/recordings';
+import { computePeaks, fileBase, type PlayMeta, type TunerMeta } from '../src/recordings';
+import { timelineSvg, waveThumb } from '../src/ui/recordings';
 import { playLine, tunerLine, tunerStats } from '../src/ui/recsummary';
 import { startTuner } from '../src/ui/tuner';
 import { startPlay } from '../src/ui/play';
@@ -46,6 +46,18 @@ describe('bộ đệm và file WAV', () => {
     const f = int16ToFloat32(pcm);
     expect(f[3]).toBeCloseTo(1, 5);
     expect(f[4]).toBeCloseTo(-1, 5);
+  });
+});
+
+describe('dạng sóng', () => {
+  it('lấy biên độ lớn nhất của từng đoạn', () => {
+    const pcm = new Int16Array(800);
+    pcm[10] = 16384;
+    pcm[799] = -32768;
+    const p = computePeaks(pcm, 4);
+    expect(p).toEqual([0.5, 0, 0, 1]);
+    expect(waveThumb(p)).toContain('<path d="M0.0,');
+    expect(waveThumb(undefined)).toBe('');
   });
 });
 
@@ -94,6 +106,8 @@ describe('tóm tắt bản thu', () => {
 
   it('vẽ diễn biến và đặt tên file theo loại và giờ', () => {
     expect(timelineSvg(tuner)).toContain('<path d="M0.0,');
+    expect(timelineSvg(tuner, [0.2, 0.8, 0.4])).toContain('fill="var(--wood)"');
+    expect(timelineSvg({ ...tuner, frames: [] })).toContain('Không có khung nào');
     const play: PlayMeta = {
       ...base,
       kind: 'play',

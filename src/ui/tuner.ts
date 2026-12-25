@@ -5,6 +5,7 @@ import { noteNameWithOctave } from '../music/notes';
 import { TUNINGS, nearestNote, nearestString, type Tuning } from '../music/tunings';
 import type { TunerFrame } from '../recordings';
 import { store } from '../storage';
+import { LiveChart } from './livechart';
 import { recordControl, recordingList } from './recordings';
 import type { View } from './view';
 
@@ -106,8 +107,19 @@ export function startTuner(): View {
   let shownString: number | null = null;
   let frames: TunerFrame[] = [];
   const list = recordingList(el('tRecList'), 'tuner');
+  const $live = el<HTMLCanvasElement>('tLive');
+  const live = new LiveChart($live, 'tuner', IN_TUNE_CENTS);
   const recorder = recordControl('tuner', el<HTMLButtonElement>('tRec'), el('tRecNote'), {
-    onStart: () => (frames = []),
+    onStart: () => {
+      frames = [];
+      list.stopPlayback();
+      $live.hidden = false;
+      live.reset();
+    },
+    onStop: () => {
+      live.stop();
+      $live.hidden = true;
+    },
     collect: () => ({
       settings: {
         a4,
@@ -212,6 +224,7 @@ export function startTuner(): View {
       const hz = tracker.push(window.subarray(window.length - n), mic.sampleRate, now);
       show(hz);
       const t = recorder.now();
+      if (t != null) live.push(t, tracker.lastLevel, shownCents);
       if (t != null)
         frames.push({
           t: +t.toFixed(3),

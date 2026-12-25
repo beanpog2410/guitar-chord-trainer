@@ -875,9 +875,41 @@ input[type='text'] {
   cursor: pointer;
   line-height: 1.4;
 }
-.rec-head span {
+.rec-head > span {
+  display: block;
+}
+.rec-line,
+.rec-open {
   color: var(--mute);
   font-size: 14px;
+}
+.rec-open {
+  color: var(--acc);
+  font-weight: 600;
+}
+.wthumb {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 6px 0 2px;
+}
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.ptime {
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+canvas.live {
+  display: block;
+  width: 100%;
+  height: 140px;
+  border: 1.5px solid var(--acc);
+  border-radius: 12px;
+  background: var(--bg);
 }
 .rec-item.open .rec-head {
   background: var(--bg);

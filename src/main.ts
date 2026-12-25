@@ -67,7 +67,7 @@ $mic.onclick = async () => {
     return;
   }
   try {
-    mic = await openMic();
+    mic = await openMic(new URLSearchParams(location.search).has('fakemic'));
     $mic.textContent = 'Micro đang bật';
     $mic.classList.add('on');
     guide.setMic(true);
