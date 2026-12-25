@@ -45,6 +45,8 @@ interface MetaBase {
   /** Phiên bản app (mã commit) để biết bản thu được chấm bằng thuật toán nào. */
   appVersion: string;
   userAgent: string;
+  /** Biên độ lớn nhất của từng đoạn bằng nhau (0–1), để vẽ dạng sóng mà không phải đọc âm thanh. */
+  peaks?: number[];
 }
 export interface TunerMeta extends MetaBase {
   kind: 'tuner';
@@ -134,4 +136,19 @@ export function fileBase(meta: RecordingMeta): string {
 
 export function newId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/** Chia bản thu thành `n` đoạn bằng nhau, lấy biên độ lớn nhất mỗi đoạn (0–1) để vẽ dạng sóng. */
+export function computePeaks(pcm: Int16Array, n = 400): number[] {
+  const out: number[] = [];
+  const step = pcm.length / n;
+  for (let i = 0; i < n; i++) {
+    let m = 0;
+    for (let j = Math.floor(i * step), e = Math.min(pcm.length, Math.floor((i + 1) * step)); j < e; j++) {
+      const v = Math.abs(pcm[j]);
+      if (v > m) m = v;
+    }
+    out.push(Math.round((m / 32768) * 1000) / 1000);
+  }
+  return out;
 }

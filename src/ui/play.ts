@@ -10,6 +10,8 @@ import { ROOT_NAMES, keyName } from '../music/theory';
 import type { PlayStrum } from '../recordings';
 import { store } from '../storage';
 import { chordDiagram } from './diagram';
+import { rms } from '../dsp/chroma';
+import { LiveChart } from './livechart';
 import { recordControl, recordingList } from './recordings';
 import type { View } from './view';
 
@@ -85,8 +87,19 @@ export function startPlay(): View {
   let lastPassReported = -1;
   let recStrums: PlayStrum[] = [];
   const list = recordingList(el('pRecList'), 'play');
+  const $live = el<HTMLCanvasElement>('pLive');
+  const live = new LiveChart($live, 'play');
   const recorder = recordControl('play', el<HTMLButtonElement>('pRec'), el('pRecNote'), {
-    onStart: () => (recStrums = []),
+    onStart: () => {
+      recStrums = [];
+      list.stopPlayback();
+      $live.hidden = false;
+      live.reset();
+    },
+    onStop: () => {
+      live.stop();
+      $live.hidden = true;
+    },
     collect: (seconds, t0) => {
       return {
         settings: {
@@ -273,6 +286,7 @@ export function startPlay(): View {
     const t0 = recorder.t0();
     if (t0 != null && (e.type === 'success' || e.type === 'miss')) {
       const at = (e.type === 'success' ? e.strumTime : e.time) / 1000 - t0;
+      live.mark(at, e.type === 'success', e.type === 'success' ? e.target : (e.heardAs ?? '?'));
       recStrums.push({
         t: +at.toFixed(3),
         chord: e.target,
@@ -329,6 +343,8 @@ export function startPlay(): View {
         : null;
     },
     onFrame(window) {
+      const tr = recorder.now();
+      if (tr != null) live.push(tr, rms(window, Math.max(0, window.length - 2048)));
       if (!rec || !transport) return;
       // dùng chung đồng hồ AudioContext với nhạc nền để so thời điểm gảy với phách
       const evs = rec.process(window, transport.ctx.currentTime * 1000);
