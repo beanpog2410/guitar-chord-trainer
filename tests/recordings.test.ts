@@ -82,6 +82,7 @@ describe('tóm tắt bản thu', () => {
       frame(0.3, null, null),
       frame(1, 1, 1),
       frame(1.1, 1, 2),
+      frame(1.2, 4, 204),
     ],
   };
 
